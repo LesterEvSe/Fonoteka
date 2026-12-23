@@ -35,7 +35,12 @@ import kotlinx.coroutines.delay
 import androidx.media3.session.R as MediaIcons
 
 @Composable
-fun NowPlayingScreen(song: NowPlaying, player: PlayerConnection, onClose: () -> Unit) {
+fun NowPlayingScreen(
+    song: NowPlaying,
+    player: PlayerConnection,
+    onClose: () -> Unit,
+    extraButton: @Composable () -> Unit,
+) {
     Surface(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.systemBarsPadding().padding(horizontal = 24.dp),
@@ -57,6 +62,7 @@ fun NowPlayingScreen(song: NowPlaying, player: PlayerConnection, onClose: () -> 
                 overflow = TextOverflow.Ellipsis,
             )
             song.artist?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            extraButton()
 
             if (song.cannotPlay) {
                 Text(stringResource(R.string.cannot_play), color = MaterialTheme.colorScheme.error)

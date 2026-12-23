@@ -21,10 +21,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.musicapp.R
-import app.musicapp.library.LinkResult
 
 @Composable
-fun AddScreen(model: AddViewModel) {
+fun AddScreen(model: AddViewModel, fileModel: SpotifyFileViewModel) {
     val state by model.state.collectAsState()
     val askForNotifications = rememberNotificationQuestion()
 
@@ -45,9 +44,11 @@ fun AddScreen(model: AddViewModel) {
         }
 
         items(state.links) { link ->
-            LinkRow(link)
+            LinkRow(link, state.spotify[link.text])
             HorizontalDivider()
         }
+
+        item { SpotifyFileCard(fileModel) }
     }
 }
 
@@ -86,10 +87,8 @@ private fun LinkField(state: AddState, model: AddViewModel) {
 @Composable
 private fun Summary(state: AddState, onContinue: () -> Unit) {
     if (state.isChecking) {
-        val checked = state.links.count { it.result != LinkResult.NotChecked }
-
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.checking, checked, state.links.size))
+            Text(stringResource(R.string.checking, state.checked, state.links.size))
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
     }

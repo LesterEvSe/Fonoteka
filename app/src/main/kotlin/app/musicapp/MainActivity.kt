@@ -14,6 +14,8 @@ import app.musicapp.ui.AddViewModel
 import app.musicapp.ui.BackupViewModel
 import app.musicapp.ui.LibraryViewModel
 import app.musicapp.ui.MainScreen
+import app.musicapp.ui.ReviewViewModel
+import app.musicapp.ui.SpotifyFileViewModel
 import app.musicapp.ui.SyncViewModel
 import app.musicapp.ui.createViewModels
 
@@ -23,6 +25,8 @@ class MainActivity : ComponentActivity() {
     private val addModel: AddViewModel by viewModels { createViewModels(parts) }
     private val syncModel: SyncViewModel by viewModels { createViewModels(parts) }
     private val backupModel: BackupViewModel by viewModels { createViewModels(parts) }
+    private val fileModel: SpotifyFileViewModel by viewModels { createViewModels(parts) }
+    private val reviewModel: ReviewViewModel by viewModels { createViewModels(parts) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,7 +41,7 @@ class MainActivity : ComponentActivity() {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
 
             MaterialTheme(colors) {
-                MainScreen(libraryModel, addModel, syncModel, backupModel)
+                MainScreen(libraryModel, addModel, syncModel, backupModel, fileModel, reviewModel)
             }
         }
     }

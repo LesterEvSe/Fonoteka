@@ -7,6 +7,7 @@ import app.musicapp.download.NetworkRule
 import app.musicapp.download.SyncPause
 import app.musicapp.download.SyncScheduler
 import app.musicapp.library.Library
+import app.musicapp.library.Matches
 import app.musicapp.library.MusicFiles
 import app.musicapp.library.PlaylistSummary
 import app.musicapp.library.Settings
@@ -33,6 +34,7 @@ class SyncViewModel(
     private val pause: SyncPause,
     private val network: NetworkRule,
     private val settings: Settings,
+    private val matches: Matches,
 ) : ViewModel() {
     val state: StateFlow<SyncState> = createState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SyncState())
@@ -75,6 +77,7 @@ class SyncViewModel(
         watchSongs(),
         library.playlists.watchAll(),
         settings.wifiOnly,
+        watchSpotify(),
         ::fillState,
     )
 
@@ -86,11 +89,18 @@ class SyncViewModel(
     private fun watchSongs(): Flow<Songs> =
         combine(library.tracks.watchCounts(), library.tracks.watchCurrent(), library.tracks.watchFailed(), ::Songs)
 
+    private fun watchSpotify(): Flow<SpotifyCounts> {
+        val toDecide = matches.watchReview().map { it.size }
+
+        return combine(matches.watchWaiting(), toDecide, ::SpotifyCounts)
+    }
+
     private fun fillState(
         status: SyncStatus,
         songs: Songs,
         playlists: List<PlaylistSummary>,
         wifiOnly: Boolean,
+        spotify: SpotifyCounts,
     ) = SyncState(
         status = status,
         playlists = playlists,
@@ -99,8 +109,12 @@ class SyncViewModel(
         readySongs = songs.count(TrackState.READY),
         songsLeft = songs.count(TrackState.QUEUED) + songs.count(TrackState.DOWNLOADING),
         wifiOnly = wifiOnly,
+        songsToSearch = spotify.toSearch,
+        songsToDecide = spotify.toDecide,
         isLoaded = true,
     )
+
+    private class SpotifyCounts(val toSearch: Int, val toDecide: Int)
 
     private class Songs(
         private val counts: List<StateCount>,

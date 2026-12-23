@@ -37,9 +37,13 @@ fun MainScreen(
     addModel: AddViewModel,
     syncModel: SyncViewModel,
     backupModel: BackupViewModel,
+    fileModel: SpotifyFileViewModel,
+    reviewModel: ReviewViewModel,
 ) {
     var openPage by rememberSaveable { mutableStateOf(Page.LIBRARY) }
     var showsPlayer by rememberSaveable { mutableStateOf(false) }
+    var showsReview by rememberSaveable { mutableStateOf(false) }
+    var correctedTrack by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val song by libraryModel.player.nowPlaying.collectAsState()
     val hasShared by addModel.hasShared.collectAsState()
@@ -48,6 +52,8 @@ fun MainScreen(
         if (hasShared) {
             openPage = Page.ADD
             showsPlayer = false
+            showsReview = false
+            correctedTrack = null
             addModel.sharedShown()
         }
     }
@@ -69,8 +75,8 @@ fun MainScreen(
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (openPage) {
                 Page.LIBRARY -> LibraryScreen(libraryModel)
-                Page.ADD -> AddScreen(addModel)
-                Page.SYNC -> SyncScreen(syncModel, backupModel)
+                Page.ADD -> AddScreen(addModel, fileModel)
+                Page.SYNC -> SyncScreen(syncModel, backupModel, onReview = { showsReview = true })
             }
         }
     }
@@ -78,7 +84,23 @@ fun MainScreen(
     // It covers the page instead of replacing it, so that the list keeps its place.
     if (showsPlayer && current != null) {
         BackHandler { showsPlayer = false }
-        NowPlayingScreen(current, libraryModel.player, onClose = { showsPlayer = false })
+        NowPlayingScreen(current, libraryModel.player, onClose = { showsPlayer = false }) {
+            current.trackId?.let { trackId ->
+                WrongSongButton(reviewModel, trackId) { correctedTrack = trackId }
+            }
+        }
+    }
+
+    if (showsReview) {
+        BackHandler { showsReview = false }
+        ReviewScreen(reviewModel, onClose = { showsReview = false })
+    }
+
+    val corrected = correctedTrack
+
+    if (corrected != null) {
+        BackHandler { correctedTrack = null }
+        CorrectMatchScreen(reviewModel, corrected, onClose = { correctedTrack = null })
     }
 }
 

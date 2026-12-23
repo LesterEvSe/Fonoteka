@@ -15,10 +15,15 @@ data class SyncState(
     /** In the queue, together with the one that is being downloaded. */
     val songsLeft: Int = 0,
     val wifiOnly: Boolean = true,
+    /** Spotify songs that Sync still has to find on YouTube. */
+    val songsToSearch: Int = 0,
+    /** Spotify songs that the user must decide. */
+    val songsToDecide: Int = 0,
     val isLoaded: Boolean = false,
 ) {
     val isEmpty: Boolean
-        get() = playlists.isEmpty() && failedSongs.isEmpty() && readySongs + songsLeft == 0
+        get() = playlists.isEmpty() && failedSongs.isEmpty() &&
+            readySongs + songsLeft + songsToSearch + songsToDecide == 0
 }
 
 sealed interface SyncStatus {

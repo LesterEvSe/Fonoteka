@@ -23,6 +23,14 @@ class SharedTextTest {
     }
 
     @Test
+    fun `a Spotify link is taken like a YouTube one, without the title`() {
+        val link = "https://open.spotify.com/track/abc?si=xyz"
+
+        assertEquals(link, addSharedText("", "Some song\n$link"))
+        assertEquals(link, addSharedText("", "Some song $link"))
+    }
+
+    @Test
     fun `the same link is not added twice`() {
         assertEquals(LINK, addSharedText(LINK, LINK))
     }

@@ -12,12 +12,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -25,7 +27,7 @@ import app.musicapp.R
 import app.musicapp.library.Space
 
 @Composable
-fun SyncScreen(model: SyncViewModel, backupModel: BackupViewModel) {
+fun SyncScreen(model: SyncViewModel, backupModel: BackupViewModel, onReview: () -> Unit) {
     val state by model.state.collectAsState()
     val isDailyOn by model.isDailyOn.collectAsState()
     val space by model.space.collectAsState()
@@ -52,6 +54,10 @@ fun SyncScreen(model: SyncViewModel, backupModel: BackupViewModel) {
             item { SyncStatusCard(state, onSync = sync, onStop = model::stop) }
         }
 
+        if (state.songsToDecide > 0) {
+            item { DecideLine(state.songsToDecide, onClick = onReview) }
+        }
+
         item { SwitchRow(R.string.wifi_only, state.wifiOnly, model::changeWifiOnly) }
         item { SwitchRow(R.string.daily_sync, isDailyOn, model::changeDaily) }
         item { SpaceLine(space) }
@@ -74,6 +80,13 @@ fun SyncScreen(model: SyncViewModel, backupModel: BackupViewModel) {
                 HorizontalDivider()
             }
         }
+    }
+}
+
+@Composable
+private fun DecideLine(count: Int, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text(pluralStringResource(R.plurals.to_decide, count, count))
     }
 }
 

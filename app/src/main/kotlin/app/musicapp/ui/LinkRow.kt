@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -16,8 +17,13 @@ import app.musicapp.source.PastedLink
 
 /** What was found for one pasted link. */
 @Composable
-fun LinkRow(link: CheckedLink) {
+fun LinkRow(link: CheckedLink, spotify: SpotifyCheck?) {
     val result = link.result
+
+    if (spotify != null) {
+        SpotifyLinkRow(link.text, spotify)
+        return
+    }
 
     val title = when (result) {
         is LinkResult.SongFound -> result.song.title
@@ -25,12 +31,36 @@ fun LinkRow(link: CheckedLink) {
         else -> link.text
     }
 
-    val isProblem = result is LinkResult.NotSupported || result is LinkResult.Failed
+    // A Spotify link without an answer is only waiting for its turn.
+    val isWaiting = result == LinkResult.NotSupported(PastedLink.Reason.SPOTIFY)
+    val isProblem = !isWaiting && (result is LinkResult.NotSupported || result is LinkResult.Failed)
     val color = if (isProblem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
 
+    TwoLines(title, describe(result), color)
+}
+
+@Composable
+private fun SpotifyLinkRow(text: String, check: SpotifyCheck) {
+    when (check) {
+        is SpotifyCheck.Found -> TwoLines(
+            title = check.item.name,
+            detail = stringResource(R.string.spotify_song),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        is SpotifyCheck.Failed -> TwoLines(
+            title = text,
+            detail = stringResource(explainSpotify(check.problem)),
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@Composable
+private fun TwoLines(title: String, detail: String, color: Color) {
     Column(Modifier.padding(bottom = 12.dp)) {
         Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(describe(result), color = color, style = MaterialTheme.typography.bodyMedium)
+        Text(detail, color = color, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -58,7 +88,7 @@ private fun describe(result: LinkResult): String = when (result) {
 }
 
 private fun explain(reason: PastedLink.Reason): Int = when (reason) {
-    PastedLink.Reason.SPOTIFY -> R.string.link_spotify
+    PastedLink.Reason.SPOTIFY -> R.string.not_checked
     PastedLink.Reason.NEEDS_SIGN_IN -> R.string.link_needs_sign_in
     PastedLink.Reason.ENDLESS_MIX -> R.string.link_mix
     PastedLink.Reason.OTHER_YOUTUBE_PAGE -> R.string.link_other_page

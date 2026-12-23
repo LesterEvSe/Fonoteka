@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** What the screens show about the current song. */
 data class NowPlaying(
+    /** The track in the library. */
+    val trackId: Long?,
     val title: String,
     val artist: String?,
     val cover: Uri?,
@@ -98,10 +100,12 @@ class PlayerConnection(context: Context) {
     }
 
     private fun update(player: Player) {
-        val song = player.currentMediaItem?.mediaMetadata
+        val item = player.currentMediaItem
+        val song = item?.mediaMetadata
 
         currentSong.value = song?.let {
             NowPlaying(
+                trackId = item.mediaId.toLongOrNull(),
                 title = it.title?.toString().orEmpty(),
                 artist = it.artist?.toString(),
                 cover = it.artworkUri,

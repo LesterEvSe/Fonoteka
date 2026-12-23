@@ -38,6 +38,10 @@ fun SyncStatusCard(state: SyncState, onSync: () -> Unit, onStop: () -> Unit) {
             val left = countSongs(state.songsLeft)
             Text(stringResource(R.string.ready_and_left, countSongs(state.readySongs), left))
 
+            if (state.songsToSearch > 0) {
+                Text(stringResource(R.string.to_search, countSongs(state.songsToSearch)))
+            }
+
             if (isRunning) {
                 OutlinedButton(onClick = onStop) { Text(stringResource(R.string.stop)) }
             } else {
@@ -63,14 +67,11 @@ private fun buttonText(status: SyncStatus): Int = when (status) {
 
 @Composable
 private fun describe(state: SyncState): String = when (val status = state.status) {
-    SyncStatus.Running -> {
-        val isReading = state.currentSong == null && state.songsLeft == 0
-        stringResource(if (isReading) R.string.reading_playlists else R.string.downloading)
-    }
+    SyncStatus.Running -> stringResource(describeRunning(state))
 
     SyncStatus.Idle -> {
         val text = when {
-            state.songsLeft > 0 -> R.string.stopped
+            state.songsLeft + state.songsToSearch > 0 -> R.string.stopped
             state.failedSongs.isNotEmpty() -> R.string.finished_with_problems
             else -> R.string.nothing_to_download
         }
@@ -82,6 +83,13 @@ private fun describe(state: SyncState): String = when (val status = state.status
 
     SyncStatus.ContinuesSoon -> stringResource(R.string.continues_soon)
     is SyncStatus.Paused -> describe(status.pause)
+}
+
+/** Downloads go first. Songs are searched when nothing is left to download. */
+private fun describeRunning(state: SyncState): Int = when {
+    state.currentSong != null || state.songsLeft > 0 -> R.string.downloading
+    state.songsToSearch > 0 -> R.string.searching_songs
+    else -> R.string.reading_playlists
 }
 
 @Composable

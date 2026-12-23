@@ -28,7 +28,7 @@
     <!-- Add screen -->
     <string name="add">Add</string>
     <string name="add_music">Add music</string>
-    <string name="links_hint">YouTube links, one per line</string>
+    <string name="links_hint">YouTube or Spotify song links, one per line</string>
     <string name="find">Find</string>
     <string name="add_and_download">Add and download</string>
     <string name="checking">Checked %1$d of %2$d</string>
@@ -40,7 +40,6 @@
     <string name="already_added">Already added</string>
     <string name="repeated">Repeated, will be added once</string>
 
-    <string name="link_spotify">Spotify links are not supported yet</string>
     <string name="link_needs_sign_in">This list is private. Use a public or unlisted playlist</string>
     <string name="link_mix">Mixes have no end. Use a normal playlist</string>
     <string name="link_other_page">This is not a song or a playlist</string>
@@ -49,6 +48,33 @@
     <string name="link_unavailable">Private or removed</string>
     <string name="link_not_readable">Cannot be read. Check the link</string>
     <string name="link_refused">YouTube asks to wait. Check it again later</string>
+
+    <!-- Spotify links and data file, on the Add screen -->
+    <string name="spotify_song">Spotify song. After Sync, you choose the right one on the Sync screen</string>
+    <string name="spotify_file">Spotify playlists and liked songs</string>
+    <string name="spotify_file_explained">Open the \"Account data\" file that Spotify sends you.</string>
+    <string name="spotify_open_file">Open Spotify file</string>
+    <string name="spotify_reading">Reading the file…</string>
+    <string name="spotify_imported">Added: %1$s, %2$s. Open Sync to see the progress.</string>
+    <string name="spotify_skipped">Skipped (podcasts and other items): %1$d</string>
+    <string name="spotify_link_not_supported">Only links to single songs work. For playlists, open the Spotify file</string>
+    <string name="spotify_short_link">Short link. Open it and copy the long link</string>
+    <string name="spotify_not_found">Spotify has nothing there, or it is private</string>
+    <string name="spotify_refused">Spotify asks to wait. Check it again later</string>
+    <string name="spotify_unknown_answer">Spotify answered something new. MusicApp needs an update</string>
+    <string name="spotify_not_a_file">This is not a Spotify data file</string>
+    <string name="spotify_damaged_file">The file is damaged or incomplete. Download it again</string>
+    <string name="spotify_file_too_large">This file is too large for a Spotify data file</string>
+    <string name="spotify_not_imported">The file was not imported. Try again</string>
+
+    <!-- Choosing the right song -->
+    <string name="review_title">Choose the right song</string>
+    <string name="correct_title">Which song is right?</string>
+    <string name="none_of_these">None of these</string>
+    <string name="nothing_on_youtube">Nothing was found on YouTube</string>
+    <string name="do_not_ask_again">Do not ask again</string>
+    <string name="nothing_to_decide">Nothing to decide</string>
+    <string name="wrong_song">Wrong song?</string>
 
     <!-- Sync screen and notification -->
     <string name="sync">Sync</string>
@@ -61,6 +87,8 @@
     <string name="not_downloaded">Not downloaded</string>
 
     <string name="reading_playlists">Reading playlists</string>
+    <string name="searching_songs">Searching for songs</string>
+    <string name="to_search">Still to search on YouTube: %1$s</string>
     <string name="downloading">Downloading</string>
     <string name="downloading_number">Downloading %1$d of %2$d</string>
     <string name="nothing_to_download">Everything is downloaded</string>
@@ -108,6 +136,10 @@
     <plurals name="not_checked_links">
         <item quantity="one">%d link is not checked. It stays here, try it later.</item>
         <item quantity="other">%d links are not checked. They stay here, try them later.</item>
+    </plurals>
+    <plurals name="to_decide">
+        <item quantity="one">%d song needs your decision</item>
+        <item quantity="other">%d songs need your decision</item>
     </plurals>
     <plurals name="songs">
         <item quantity="one">%d song</item>
