@@ -12,7 +12,7 @@ This is the only planning document: what we build, why, where we are and what co
 - [x] Step 1. Project and scripts
 - [ ] Step 2. YouTube to phone (the code is ready and passes with a local test server, the test with real YouTube is left)
 - [ ] Step 3. Library and player (the app becomes usable here)
-- [ ] Step 4. Spotify import
+- [ ] Step 4. Spotify import (saving, searching and matching are ready, the screens are left)
 - [ ] Step 5. Backup and automatic sync (the code is ready, the restore on a clean install is left)
 
 Update this section at the end of every step.
@@ -197,6 +197,9 @@ The old draft left this part for you to design. This is my proposal, so please c
 | `links` | Which YouTube video or Spotify song belongs to which track, and whether you chose it yourself |
 | `playlists` | Name, source, link, last sync |
 | `playlist_tracks` | Songs in each playlist and their position. The same song can be in a playlist twice |
+| `imported_songs` | Every different Spotify song and its state: waiting, matched, needs review, failed, rejected |
+| `possible_songs` | Search results for a Spotify song, best first |
+| `imported_playlist_songs` | The full order of a Spotify playlist, also of songs without a match |
 
 Rules:
 
@@ -207,7 +210,7 @@ Rules:
 - **Interruptions are safe.** A download goes to a temporary file and enters the library only when it is complete.
 - **A backup has every table.** A new table must also be added to `BackupDao`.
 
-Song states: `found → matching → needs review → queued → downloading → ready`. YouTube songs skip matching and review. A failed song is either retried later (no internet, too many requests, refused by YouTube) or marked unavailable (video removed or private). If YouTube refuses a download, the whole queue stops and continues later. A refused song is never marked unavailable.
+Song states: `queued → downloading → ready`. A Spotify song gets a track only after it is matched. Until then its state is in `imported_songs`. A failed song is either retried later (no internet, too many requests, refused by YouTube) or marked unavailable (video removed or private). If YouTube refuses a download, the whole queue stops and continues later. A refused song is never marked unavailable.
 
 ### Files
 
@@ -265,7 +268,8 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 - The data file has no song length, except for your own local files. If the length is known, it is compared too. If not, a song is accepted automatically only when title and artist clearly match an official YouTube Music song. Everything else goes to review.
 - A Spotify song link gives the title and cover but not the artist, so you choose the right match.
 - If the file has no Spotify IDs, a song is recognised by title, artist and album instead.
-- Importing a newer file adds only what is new. It never removes songs or changes your choices.
+- Importing a newer file adds only what is new. It never removes songs or changes your choices. Songs missing from the newer file move to the end of the playlist.
+- Playlists in the file have no ID. If several have the same name, those with the most common songs belong together. A renamed playlist is a new one, and the old one stays.
 
 **Done when:** on 50 of your songs at least 90% are matched correctly without help, wrong matches can be corrected in the app, and a song with a known length is never accepted automatically if it differs by more than 10 seconds. The real share buttons are tried on the phone.
 
