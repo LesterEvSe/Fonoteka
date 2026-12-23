@@ -114,6 +114,7 @@ class LibraryBackupTest {
         library.addPlaylist("PL1", "My list")
         saveRound(1)
         library.addSong(song("alone"))
+        database.fillImport()
     }
 
     /** Every round has only new songs, and they are saved together. */

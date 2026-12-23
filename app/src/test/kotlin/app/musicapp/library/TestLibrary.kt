@@ -17,6 +17,16 @@ fun song(videoId: String) = FoundSong(videoId, "Title $videoId", "Artist", album
 fun playlistOf(vararg videoIds: String, hidden: Int = 0, reported: Int? = videoIds.size + hidden) =
     FoundPlaylist("My list", videoIds.map(::song), hidden, reported)
 
+val emptyMusicList = MusicList(
+    tracks = emptyList(),
+    links = emptyList(),
+    playlists = emptyList(),
+    playlistTracks = emptyList(),
+    importedSongs = emptyList(),
+    possibleSongs = emptyList(),
+    importedPlaylistSongs = emptyList(),
+)
+
 suspend fun Library.stateOf(videoId: String): TrackState = trackOf(videoId).state
 
 suspend fun Library.trackOf(videoId: String): Track =

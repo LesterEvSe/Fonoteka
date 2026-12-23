@@ -57,6 +57,7 @@ data class TrackLink(
 
 enum class Source {
     YOUTUBE,
+    SPOTIFY,
 }
 
 @Entity(

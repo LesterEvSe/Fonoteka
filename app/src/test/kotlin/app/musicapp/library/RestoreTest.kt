@@ -60,6 +60,20 @@ class RestoreTest {
     }
 
     @Test
+    fun `restores imported songs with their matches, instead of another import`() = runBlocking {
+        database.fillImport()
+        val copied = database.dump()
+        val copy = backup.readBytes(backup.saveBytes())
+
+        SpotifyImport(database).save(listOf(spotifyPlaylist("Other", "x", "sure")))
+        Matches(database, library).choose("unsure", song("c"))
+        library.replaceAll(copy, files)
+
+        assertEquals(copied, database.dump())
+        assertEquals("waiting", Matches(database, library).nextWaiting()?.id)
+    }
+
+    @Test
     fun `new songs can be added after a restore`() = runBlocking {
         library.replaceAll(createCopy(), files)
         library.addSong(song("new"))
@@ -127,7 +141,7 @@ class RestoreTest {
 
         val lostSong = PlaylistTrack(playlistId = 1, position = 0, trackId = 999)
         val playlist = Playlist(id = 1, name = "My list", source = Source.YOUTUBE, sourceId = "PL1")
-        val broken = MusicList(emptyList(), emptyList(), listOf(playlist), listOf(lostSong))
+        val broken = emptyMusicList.copy(playlists = listOf(playlist), playlistTracks = listOf(lostSong))
 
         assertFails { library.replaceAll(broken, files) }
         assertEquals(old, database.dump())
@@ -145,7 +159,7 @@ class RestoreTest {
         library.tracks.setCover(library.trackOf("three").id, "three.jpg")
 
         val copy = backup.readBytes(backup.saveBytes())
-        database.backup().replaceAll(MusicList(emptyList(), emptyList(), emptyList(), emptyList()))
+        database.backup().replaceAll(emptyMusicList)
 
         return copy
     }

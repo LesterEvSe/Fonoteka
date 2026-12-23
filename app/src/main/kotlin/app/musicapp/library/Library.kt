@@ -63,10 +63,11 @@ class Library(private val database: MusicDatabase) {
     suspend fun addMissingDetails(song: QueuedSong, details: SongDetails) =
         tracks.addMissingDetails(song.trackId, song.videoId, details.title, details.artist, details.seconds)
 
-    /** Playlists are read again, and failed songs get a new chance. */
+    /** Playlists are read again, and failed songs and searches get a new chance. */
     suspend fun checkEverythingAgain() = database.withTransaction {
         playlists.readAllAgain()
         tracks.putBackInQueue(listOf(TrackState.FAILED))
+        database.imports().tryFailedAgain()
     }
 
     suspend fun readAll(): MusicList = database.backup().readAll()

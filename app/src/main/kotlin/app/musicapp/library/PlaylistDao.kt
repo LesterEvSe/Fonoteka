@@ -17,11 +17,14 @@ interface PlaylistDao {
     @Query("SELECT * FROM playlists WHERE source = :source AND sourceId = :sourceId")
     suspend fun find(source: Source, sourceId: String): Playlist?
 
-    @Query("SELECT * FROM playlists WHERE mustBeRead ORDER BY id")
+    @Query("SELECT * FROM playlists WHERE mustBeRead AND source = 'YOUTUBE' ORDER BY id")
     suspend fun getWaiting(): List<Playlist>
 
-    @Query("UPDATE playlists SET mustBeRead = 1")
+    @Query("UPDATE playlists SET mustBeRead = 1 WHERE source = 'YOUTUBE'")
     suspend fun readAllAgain()
+
+    @Query("UPDATE playlists SET lastSync = :time WHERE id = :id")
+    suspend fun setRead(id: Long, time: Long)
 
     @Query("UPDATE playlists SET problem = :problem, mustBeRead = :mustBeRead WHERE id = :id")
     suspend fun setProblem(id: Long, problem: Problem, mustBeRead: Boolean)

@@ -11,20 +11,34 @@ data class MusicList(
     val links: List<TrackLink>,
     val playlists: List<Playlist>,
     val playlistTracks: List<PlaylistTrack>,
+    val importedSongs: List<ImportedSong>,
+    val possibleSongs: List<PossibleSong>,
+    val importedPlaylistSongs: List<ImportedPlaylistSong>,
 ) {
     val isEmpty: Boolean
-        get() = tracks.isEmpty() && playlists.isEmpty()
+        get() = tracks.isEmpty() && playlists.isEmpty() && importedSongs.isEmpty()
 }
 
 @Dao
 interface BackupDao {
     @Transaction
-    suspend fun readAll() = MusicList(readTracks(), readLinks(), readPlaylists(), readPlaylistTracks())
+    suspend fun readAll() = MusicList(
+        tracks = readTracks(),
+        links = readLinks(),
+        playlists = readPlaylists(),
+        playlistTracks = readPlaylistTracks(),
+        importedSongs = readImportedSongs(),
+        possibleSongs = readPossibleSongs(),
+        importedPlaylistSongs = readImportedPlaylistSongs(),
+    )
 
     /** Saved completely or not at all, also when the app is killed in the middle. */
     @Transaction
     suspend fun replaceAll(list: MusicList) {
         deletePlaylistTracks()
+        deleteImportedPlaylistSongs()
+        deletePossibleSongs()
+        deleteImportedSongs()
         deletePlaylists()
         deleteLinks()
         deleteTracks()
@@ -33,6 +47,9 @@ interface BackupDao {
         insertLinks(list.links)
         insertPlaylists(list.playlists)
         insertPlaylistTracks(list.playlistTracks)
+        insertImportedSongs(list.importedSongs)
+        insertPossibleSongs(list.possibleSongs)
+        insertImportedPlaylistSongs(list.importedPlaylistSongs)
     }
 
     @Query("SELECT * FROM tracks")
@@ -47,8 +64,27 @@ interface BackupDao {
     @Query("SELECT * FROM playlist_tracks")
     suspend fun readPlaylistTracks(): List<PlaylistTrack>
 
+    /** The order is the order of the search, see [ImportDao.nextWaiting]. */
+    @Query("SELECT * FROM imported_songs ORDER BY rowid")
+    suspend fun readImportedSongs(): List<ImportedSong>
+
+    @Query("SELECT * FROM possible_songs")
+    suspend fun readPossibleSongs(): List<PossibleSong>
+
+    @Query("SELECT * FROM imported_playlist_songs")
+    suspend fun readImportedPlaylistSongs(): List<ImportedPlaylistSong>
+
     @Query("DELETE FROM playlist_tracks")
     suspend fun deletePlaylistTracks()
+
+    @Query("DELETE FROM imported_playlist_songs")
+    suspend fun deleteImportedPlaylistSongs()
+
+    @Query("DELETE FROM possible_songs")
+    suspend fun deletePossibleSongs()
+
+    @Query("DELETE FROM imported_songs")
+    suspend fun deleteImportedSongs()
 
     @Query("DELETE FROM playlists")
     suspend fun deletePlaylists()
@@ -70,4 +106,13 @@ interface BackupDao {
 
     @Insert
     suspend fun insertPlaylistTracks(rows: List<PlaylistTrack>)
+
+    @Insert
+    suspend fun insertImportedSongs(songs: List<ImportedSong>)
+
+    @Insert
+    suspend fun insertPossibleSongs(songs: List<PossibleSong>)
+
+    @Insert
+    suspend fun insertImportedPlaylistSongs(rows: List<ImportedPlaylistSong>)
 }
