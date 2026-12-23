@@ -18,13 +18,14 @@ internal fun decide(song: SpotifySong, results: List<FoundSong>): Match {
         return Match.NothingFound
     }
 
+    val songs = possible.map { it.result }
     val recording = findOneRecording(possible.filter { it.isClear })
 
     if (recording == null || isUnclear(song)) {
-        return Match.NotSure(possible.map { it.result })
+        return Match.NotSure(songs)
     }
 
-    return Match.Sure(recording)
+    return Match.Sure(recording, others = songs - recording)
 }
 
 /**

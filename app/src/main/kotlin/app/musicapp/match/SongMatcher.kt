@@ -10,8 +10,8 @@ class SongMatcher(private val search: SongSearch) {
 }
 
 sealed interface Match {
-    /** Can be downloaded without a question. */
-    data class Sure(val song: FoundSong) : Match
+    /** Can be downloaded without a question. The others are kept for a correction by the user. */
+    data class Sure(val song: FoundSong, val others: List<FoundSong> = emptyList()) : Match
 
     /** Possible songs for the review screen, best first. There is at least one. */
     data class NotSure(val songs: List<FoundSong>) : Match

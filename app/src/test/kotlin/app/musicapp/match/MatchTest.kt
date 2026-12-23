@@ -61,6 +61,17 @@ class MatchTest {
         assertEquals(Match.Sure(song), decide(spotifySong("Moby | Porcelain"), listOf(song, song)))
     }
 
+    @Test
+    fun `a sure match keeps the other possible songs for a correction`() {
+        val right = foundSong(1, "Moby | Porcelain")
+        val live = foundSong(2, "Moby | Porcelain (Live)")
+        val unrelated = foundSong(3, "Somebody | Something")
+
+        val match = decide(spotifySong("Moby | Porcelain"), listOf(live, unrelated, right))
+
+        assertEquals(Match.Sure(right, others = listOf(live)), match)
+    }
+
     private fun check(cases: List<MatchCase>) {
         val wrong = cases.mapNotNull { it.run() }
 
