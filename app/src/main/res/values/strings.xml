@@ -9,7 +9,7 @@
     <string name="clear_search">Clear</string>
     <string name="loading">Loading…</string>
     <string name="empty_library">No songs yet</string>
-    <string name="empty_playlists">No playlists yet. Add a YouTube playlist link on the Add page.</string>
+    <string name="empty_playlists">No playlists yet. On the Add screen, paste a YouTube playlist link or open your Spotify file.</string>
     <string name="empty_playlist">No downloaded songs in this playlist yet.</string>
     <string name="nothing_found">Nothing found</string>
     <string name="back_to_playlists">All playlists</string>

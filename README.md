@@ -23,22 +23,17 @@ More about the design is in [docs/design.md](docs/design.md).
 
 ## Use
 
-1. **Add**: paste links to YouTube songs, albums and playlists or to Spotify songs, one per line,
-   and press **Find**. Check what was found and press **Add and download**. You can also use
-   **Share** in YouTube or Spotify. YouTube playlists must be public or unlisted.
-2. **Spotify playlists**: request your *Account data* on Spotify's privacy page. When the ZIP file
-   arrives, press **Open Spotify file** on the **Add** screen. The app looks for the songs on
-   YouTube Music and asks you when it is not sure.
-3. **Sync**: press **Sync** to get the new songs of your YouTube playlists. The screen also shows
-   the progress, the songs that did not work and the songs that need your decision.
-4. **Library**: tap a song to play it. It works without internet and with the screen off.
-5. **Backup**: **Save a copy** on the **Sync** screen writes your list of songs and playlists to a
-   file, without the music. Removing the app deletes the music. After **Restore**, the app
-   downloads the songs again.
+![Library, player, Add and Sync screens](docs/screens.png)
 
-Songs are downloaded only on Wi-Fi, unless you change the switch on the **Sync** screen. One song
-takes about 15 seconds. For hundreds of songs, connect the charger: if the phone restarts or loses
-Wi-Fi while the app is closed, Android otherwise continues the work with long breaks.
+1. In YouTube, press **Share** and choose **Fonoteka**, or paste links on the **Add** screen.
+2. Press **Find**, then **Add and download**.
+3. Open **Library** and tap a song. It plays without internet and with the screen off.
+
+**Read the [user guide](docs/guide.md)** to learn everything else: Spotify playlists, daily sync,
+backup, and what to do when something does not work.
+
+**Do not uninstall the app to update it.** Install the new version over the old one, or all music is
+deleted.
 
 ## Prepare a computer
 
@@ -89,7 +84,7 @@ uninstall the app before installing a new version, and that deletes all download
 | Folder | Contains |
 |---|---|
 | `app` | The Android app |
-| `spotify` | Plain Kotlin module that reads Spotify's data file and links. The app does not use it yet |
+| `spotify` | Plain Kotlin module that reads Spotify's data file and links |
 | `scripts` | The scripts above |
 
 ## Licence
