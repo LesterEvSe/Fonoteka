@@ -296,6 +296,7 @@ These are left out on purpose. We add one only when you miss it.
 - Newgrounds and other sites
 - Export with title and cover tags for other players
 - Smaller files or freeing space, if the phone gets full
+- Deleting one song, own playlists and repeat
 
 ## 6. Scripts and tools
 
