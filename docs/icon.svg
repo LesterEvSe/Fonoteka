@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <title>Fonoteka icon</title>
+  <defs>
+    <linearGradient id="d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A2F86"/>
+      <stop offset="1" stop-color="#1E1240"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 0)"><rect width="160" height="160" rx="38.4" fill="url(#d)"/><g transform="scale(2.2222222222222223) translate(-18 -18)"><g transform="translate(54 54) scale(0.88) translate(-54 -54)"><path d="M27,42h3.5a2,2 0 0 1 2,2v23a2,2 0 0 1 -2,2h-3.5a2,2 0 0 1 -2,-2v-23a2,2 0 0 1 2,-2z" fill="#FF8A5B" transform="rotate(0 28.75 69)"/><path d="M37,33h3.5a2,2 0 0 1 2,2v32a2,2 0 0 1 -2,2h-3.5a2,2 0 0 1 -2,-2v-32a2,2 0 0 1 2,-2z" fill="#FFD23F" transform="rotate(0 38.75 69)"/><path d="M26.25,72.5h52.5a2.25,2.25 0 0 1 2.25,2.25v0.0a2.25,2.25 0 0 1 -2.25,2.25h-52.5a2.25,2.25 0 0 1 -2.25,-2.25v-0.0a2.25,2.25 0 0 1 2.25,-2.25z" fill="#FFFFFF" transform="rotate(0 52.5 77.0)"/><path d="M45.5,54.5a14.5,14.5 0 1 0 29.0,0a14.5,14.5 0 1 0 -29.0,0zM50,54.5a10,10 0 1 0 20,0a10,10 0 1 0 -20,0zM51.3,54.5a8.7,8.7 0 1 0 17.4,0a8.7,8.7 0 1 0 -17.4,0zM56.6,54.5a3.4,3.4 0 1 0 6.8,0a3.4,3.4 0 1 0 -6.8,0z" fill="#FF4F81" fill-rule="evenodd"/><path d="M72.25,24a2.25,2.25 0 0 1 2.25,2.25c0.8,6.2 9.75,7.6 9.75,16.2c0,3 -1,5.4 -2.6,7.4c0.3,-6.6 -3.9,-9 -7.15,-10.6v15.85h-4.5v-28.85a2.25,2.25 0 0 1 2.25,-2.25z" fill="#FF4F81"/></g></g></g>
+</svg>
