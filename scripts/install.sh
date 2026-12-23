@@ -13,8 +13,14 @@ APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
 APP_ACTIVITY="app.musicapp/.MainActivity"
 BOOT_TIMEOUT_SECONDS=300
 
+# Runs adb only on the emulator. A connected phone is never touched.
+emulator_adb() {
+    [[ "$SERIAL" == emulator-* ]] || fail "No emulator to use"
+    "$ADB" -s "$SERIAL" "$@"
+}
+
 # Prints the adb name of the running emulator of this project, or nothing.
-# A real phone or another virtual device is never touched.
+# 'adb devices' only lists the names. Phones and other virtual devices are skipped.
 find_emulator() {
     local serials
     serials="$("$ADB" devices | awk '/^emulator-/ { print $1 }')"
@@ -50,7 +56,7 @@ wait_for_android() {
 
         if [ -n "$SERIAL" ]; then
             local booted
-            booted="$("$ADB" -s "$SERIAL" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" || true
+            booted="$(emulator_adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" || true
 
             if [ "$booted" = "1" ]; then
                 return
@@ -76,7 +82,7 @@ fi
 
 wait_for_android
 
-"$ADB" -s "$SERIAL" install -r "$APK"
-"$ADB" -s "$SERIAL" shell am start -W -n "$APP_ACTIVITY"
+emulator_adb install -r "$APK"
+emulator_adb shell am start -W -n "$APP_ACTIVITY"
 
 echo "MusicApp is running on $SERIAL."
