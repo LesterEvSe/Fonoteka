@@ -85,7 +85,8 @@ class DownloadQueue(
     private suspend fun handleFailure(song: QueuedSong, error: Exception): Boolean {
         when (error) {
             is YouTubeRefusedException, is NoSpaceException -> {
-                putBack(song)
+                // The next run starts with another song, because the problem can be only in this one.
+                library.tracks.putAtEnd(song.trackId)
                 throw error
             }
 

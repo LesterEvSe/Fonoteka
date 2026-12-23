@@ -5,6 +5,7 @@ class FakeReader : SongReader, PlaylistReader {
     val playlists = mutableMapOf<String, FoundPlaylist>()
     val errors = mutableMapOf<String, Exception>()
     val asked = mutableListOf<String>()
+    var beforeAnswer: suspend () -> Unit = {}
 
     override suspend fun readSong(videoId: String): FoundSong {
         answer(videoId)
@@ -23,8 +24,9 @@ class FakeReader : SongReader, PlaylistReader {
         return playlists.getValue(playlistId)
     }
 
-    private fun answer(id: String) {
+    private suspend fun answer(id: String) {
         asked += id
+        beforeAnswer()
         errors[id]?.let { throw it }
     }
 }

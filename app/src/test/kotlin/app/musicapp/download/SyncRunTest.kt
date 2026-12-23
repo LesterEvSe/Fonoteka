@@ -7,6 +7,7 @@ import app.musicapp.library.Matches
 import app.musicapp.library.MusicFiles
 import app.musicapp.library.MusicList
 import app.musicapp.library.Problem
+import app.musicapp.library.Source
 import app.musicapp.library.TrackState
 import app.musicapp.library.openTestDatabase
 import app.musicapp.library.playlistOf
@@ -22,7 +23,9 @@ import app.musicapp.source.ReadingException
 import app.musicapp.source.SongUnavailableException
 import app.musicapp.source.YouTubeRefusedException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -131,12 +134,23 @@ class SyncRunTest {
         assertEquals(1, audio.sessionsForgotten)
         assertEquals(PauseReason.REFUSED, pause.current.value?.reason)
         assertEquals(TrackState.QUEUED, library.stateOf("b"))
-        assertEquals(0, library.trackOf("b").attempts)
 
         audio.errors.clear()
         assertEquals(SyncResult.FINISHED, createRun().run())
-        assertEquals(listOf("a", "b", "b", "c"), audio.asked)
+        assertEquals(listOf("a", "b", "c", "b"), audio.asked)
         assertNull(pause.current.value)
+    }
+
+    @Test
+    fun `a song that is always refused does not hold up the others`() = runBlocking {
+        library.addSong(song("bad"))
+        library.addSong(song("good"))
+        audio.errors["bad"] = YouTubeRefusedException("HTTP 403 for the audio file")
+
+        repeat(3) { createRun().run() }
+
+        assertEquals(TrackState.READY, library.stateOf("good"))
+        assertEquals(TrackState.QUEUED, library.stateOf("bad"))
     }
 
     @Test
@@ -167,6 +181,24 @@ class SyncRunTest {
         assertEquals(SyncResult.PAUSED, createRun().run())
         assertEquals(emptyList(), audio.asked)
         assertEquals(1, library.playlists.getWaiting().size)
+    }
+
+    @Test
+    fun `a playlist that is always refused does not hold up songs and other playlists`() = runBlocking {
+        addPlaylist("never")
+        reader.errors["PL1"] = YouTubeRefusedException("HTTP 403")
+        reader.playlists["PL2"] = playlistOf("b")
+        library.addPlaylist("PL2", "Other list")
+        library.addSong(song("a"))
+
+        assertEquals(SyncResult.PAUSED, createRun().run())
+        assertEquals(SyncResult.PAUSED, createRun().run())
+        assertEquals(listOf("a.webm", "b.webm"), audioFiles())
+
+        reader.errors.clear()
+        assertEquals(SyncResult.FINISHED, createRun().run())
+        assertEquals(listOf("never"), library.songsOf("PL1"))
+        assertNull(library.playlists.find(Source.YOUTUBE, "PL1")?.problem)
     }
 
     @Test
@@ -292,6 +324,19 @@ class SyncRunTest {
     }
 
     @Test
+    fun `a song that is too big does not hold up the smaller ones`() = runBlocking {
+        library.addSong(song("big"))
+        library.addSong(song("small"))
+        audio.sizes["big"] = 900L * 1024 * 1024
+        freeSpace = 1000L * 1024 * 1024
+
+        repeat(2) { createRun().run() }
+
+        assertEquals(TrackState.READY, library.stateOf("small"))
+        assertEquals(TrackState.QUEUED, library.stateOf("big"))
+    }
+
+    @Test
     fun `a playlist that cannot be read keeps its songs`() = runBlocking {
         addPlaylist("a", "b")
         createRun().run()
@@ -315,6 +360,19 @@ class SyncRunTest {
         }
 
         assertEquals(2, audio.asked.size)
+    }
+
+    @Test
+    fun `a stopped reading says nothing about the playlist`() = runBlocking {
+        addPlaylist("a")
+        reader.beforeAnswer = { currentCoroutineContext().cancel() }
+
+        for (error in listOf(lostConnection(), ReadingException("half an answer", isUnavailable = false))) {
+            reader.errors["PL1"] = error
+            launch(Dispatchers.Default) { createRun().run() }.join()
+
+            assertNull(library.playlists.getWaiting().single().problem)
+        }
     }
 
     @Test

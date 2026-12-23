@@ -38,6 +38,10 @@ interface TrackDao {
     @Query("UPDATE tracks SET state = :state, problem = :problem, attempts = :attempts WHERE id = :id")
     suspend fun setFailure(id: Long, state: TrackState, problem: Problem, attempts: Int)
 
+    /** The song waits again, but the others go first. */
+    @Query("UPDATE tracks SET state = 'QUEUED', attempts = attempts + 1 WHERE id = :id")
+    suspend fun putAtEnd(id: Long)
+
     @Query(
         """
         UPDATE tracks SET state = 'READY', audioFile = :audioFile, coverFile = :coverFile,

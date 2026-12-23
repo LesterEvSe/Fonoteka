@@ -19,6 +19,9 @@ private val songBytes = ByteArray(2500) { it.toByte() }
 class FakeAudio : AudioSource {
     val errors = mutableMapOf<String, Exception>()
 
+    /** Songs whose file is said to be bigger than it is. */
+    val sizes = mutableMapOf<String, Long>()
+
     /** Every question about a song, in order. */
     val asked = mutableListOf<String>()
     var sessionsForgotten = 0
@@ -44,7 +47,8 @@ class FakeAudio : AudioSource {
         asked += videoId
         errors[videoId]?.let { throw it }
 
-        val format = AudioFormat(251, "audio/webm; codecs=\"opus\"", 140_000, songBytes.size.toLong(), "1")
+        val size = sizes[videoId] ?: songBytes.size.toLong()
+        val format = AudioFormat(251, "audio/webm; codecs=\"opus\"", 140_000, size, "1")
         val details = SongDetails("Real title", "Real artist", 205)
 
         return AudioLink(videoId, server.url("/$videoId").toString(), "agent", format, Instant.EPOCH, details)

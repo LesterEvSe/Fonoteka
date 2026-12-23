@@ -79,6 +79,13 @@ class SyncRun(
             val unmatched = if (song == null) matching.next() else null
 
             if (song == null && unmatched == null) {
+                val hasReadMore = playlists.readDifficult(playlistsTried)
+
+                // They can have new songs.
+                if (hasReadMore) {
+                    continue
+                }
+
                 break
             }
 
