@@ -11,12 +11,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import app.musicapp.ui.AddViewModel
 import app.musicapp.ui.BackupViewModel
+import app.musicapp.ui.LibraryViewModel
 import app.musicapp.ui.MainScreen
 import app.musicapp.ui.SyncViewModel
 import app.musicapp.ui.createViewModels
 
 class MainActivity : ComponentActivity() {
     private val parts by lazy { (application as MusicApp).parts }
+    private val libraryModel: LibraryViewModel by viewModels { createViewModels(parts) }
     private val addModel: AddViewModel by viewModels { createViewModels(parts) }
     private val syncModel: SyncViewModel by viewModels { createViewModels(parts) }
     private val backupModel: BackupViewModel by viewModels { createViewModels(parts) }
@@ -29,7 +31,7 @@ class MainActivity : ComponentActivity() {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
 
             MaterialTheme(colors) {
-                MainScreen(addModel, syncModel, backupModel)
+                MainScreen(libraryModel, addModel, syncModel, backupModel)
             }
         }
     }
