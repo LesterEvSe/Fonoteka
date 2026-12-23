@@ -19,6 +19,7 @@ import app.musicapp.library.LinkChecker
 import app.musicapp.library.MusicDatabase
 import app.musicapp.library.MusicFiles
 import app.musicapp.library.Settings
+import app.musicapp.player.PlayerConnection
 import app.musicapp.source.NewPipeReader
 import app.musicapp.source.YouTubeAudio
 import app.musicapp.source.YouTubeCovers
@@ -28,7 +29,7 @@ import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 
 /** Creates the parts of the app and connects them. There is one object for the whole app. */
-class AppParts(context: Context) {
+class AppParts(private val context: Context) {
     private val database = MusicDatabase.open(context)
     val files = MusicFiles(context.filesDir)
     val library = Library(database)
@@ -55,6 +56,9 @@ class AppParts(context: Context) {
     private val playlistReader = NewPipeReader(readingHttp)
     private val songs = SongDownloader(YouTubeAudio(downloadHttp), AudioDownloader(downloadHttp), files)
     private val covers = CoverDownloader(downloadHttp, YouTubeCovers, files)
+
+    /** The screens release it when they are closed. */
+    fun createPlayerConnection() = PlayerConnection(context.applicationContext)
 
     val links = LinkChecker(library, YouTubeOEmbed(readingHttp), playlistReader)
 
