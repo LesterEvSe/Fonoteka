@@ -2,13 +2,18 @@ package app.musicapp.ui
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -41,35 +46,90 @@ fun NowPlayingScreen(
     extraButton: @Composable () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize()) {
+        // Safe drawing also keeps away from the camera hole, which is on the side in landscape.
+        BoxWithConstraints(Modifier.safeDrawingPadding().padding(horizontal = 24.dp)) {
+            if (maxWidth > maxHeight) {
+                WideLayout(song, player, onClose, extraButton)
+            } else {
+                TallLayout(song, player, onClose, extraButton)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TallLayout(
+    song: NowPlaying,
+    player: PlayerConnection,
+    onClose: () -> Unit,
+    extraButton: @Composable () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CloseButton(onClose, Modifier.align(Alignment.Start))
+
+        // The cover takes the space that the texts and buttons leave.
+        Cover(song.cover, Modifier.weight(1f, fill = false).aspectRatio(1f))
+
+        SongDetails(song, titleLines = 3, extraButton)
+        PositionSlider(song, player)
+        Controls(song, player)
+    }
+}
+
+/** The cover on the left, the texts and controls on the right. */
+@Composable
+private fun WideLayout(
+    song: NowPlaying,
+    player: PlayerConnection,
+    onClose: () -> Unit,
+    extraButton: @Composable () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(
-            modifier = Modifier.systemBarsPadding().padding(horizontal = 24.dp),
+            modifier = Modifier.weight(1f).fillMaxHeight().padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TextButton(onClick = onClose, modifier = Modifier.align(Alignment.Start)) {
-                Text(stringResource(R.string.close))
-            }
-
-            // The cover takes the space that the texts and buttons leave.
+            CloseButton(onClose, Modifier.align(Alignment.Start))
             Cover(song.cover, Modifier.weight(1f, fill = false).aspectRatio(1f))
+        }
 
-            Text(
-                text = song.title,
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-            song.artist?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            extraButton()
-
-            if (song.cannotPlay) {
-                Text(stringResource(R.string.cannot_play), color = MaterialTheme.colorScheme.error)
-            }
-
+        // It scrolls on a very low screen or with large text.
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        ) {
+            SongDetails(song, titleLines = 2, extraButton)
             PositionSlider(song, player)
             Controls(song, player)
         }
+    }
+}
+
+@Composable
+private fun CloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(onClick = onClose, modifier = modifier) {
+        Text(stringResource(R.string.close))
+    }
+}
+
+@Composable
+private fun ColumnScope.SongDetails(song: NowPlaying, titleLines: Int, extraButton: @Composable () -> Unit) {
+    Text(
+        text = song.title,
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Center,
+        maxLines = titleLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+    song.artist?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    extraButton()
+
+    if (song.cannotPlay) {
+        Text(stringResource(R.string.cannot_play), color = MaterialTheme.colorScheme.error)
     }
 }
 
