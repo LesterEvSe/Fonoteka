@@ -2,26 +2,34 @@ package app.musicapp.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.musicapp.download.DailySync
 import app.musicapp.download.NetworkRule
 import app.musicapp.download.SyncPause
 import app.musicapp.download.SyncScheduler
 import app.musicapp.library.Library
+import app.musicapp.library.MusicFiles
 import app.musicapp.library.PlaylistSummary
 import app.musicapp.library.Settings
+import app.musicapp.library.Space
 import app.musicapp.library.StateCount
 import app.musicapp.library.Track
 import app.musicapp.library.TrackState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
 
 class SyncViewModel(
     private val library: Library,
+    private val files: MusicFiles,
     private val scheduler: SyncScheduler,
+    private val dailySync: DailySync,
     private val pause: SyncPause,
     private val network: NetworkRule,
     private val settings: Settings,
@@ -29,11 +37,19 @@ class SyncViewModel(
     val state: StateFlow<SyncState> = createState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SyncState())
 
+    val isDailyOn: StateFlow<Boolean> = dailySync.watchIsOn()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    /** Measured again when a song is added. */
+    val space: StateFlow<Space?> = library.tracks.watchCounts()
+        .map { files.measureSpace() }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** Reads all playlists again and gives failed songs a new chance. Also ends a pause. */
     fun sync() {
         viewModelScope.launch {
-            library.playlists.readAllAgain()
-            library.tracks.putBackInQueue(listOf(TrackState.FAILED))
+            library.checkEverythingAgain()
             pause.skip()
             scheduler.start()
         }
@@ -51,6 +67,8 @@ class SyncViewModel(
     fun changeWifiOnly(value: Boolean) {
         viewModelScope.launch { scheduler.changeWifiOnly(value) }
     }
+
+    fun changeDaily(isOn: Boolean) = dailySync.change(isOn)
 
     private fun createState(): Flow<SyncState> = combine(
         watchStatus(),

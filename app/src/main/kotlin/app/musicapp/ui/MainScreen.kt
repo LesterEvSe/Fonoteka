@@ -26,7 +26,7 @@ private enum class Page(@StringRes val title: Int, @DrawableRes val icon: Int) {
 }
 
 @Composable
-fun MainScreen(addModel: AddViewModel, syncModel: SyncViewModel) {
+fun MainScreen(addModel: AddViewModel, syncModel: SyncViewModel, backupModel: BackupViewModel) {
     var openPage by rememberSaveable { mutableStateOf(Page.ADD) }
 
     Scaffold(
@@ -35,7 +35,7 @@ fun MainScreen(addModel: AddViewModel, syncModel: SyncViewModel) {
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (openPage) {
                 Page.ADD -> AddScreen(addModel)
-                Page.SYNC -> SyncScreen(syncModel)
+                Page.SYNC -> SyncScreen(syncModel, backupModel)
             }
         }
     }

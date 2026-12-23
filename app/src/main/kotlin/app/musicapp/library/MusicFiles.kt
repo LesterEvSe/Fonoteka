@@ -2,6 +2,9 @@ package app.musicapp.library
 
 import java.io.File
 
+/** In bytes. */
+data class Space(val usedByMusic: Long, val free: Long)
+
 /**
  * The files of the songs, inside the app's own folder.
  *
@@ -25,6 +28,11 @@ class MusicFiles(root: File) {
 
     fun coverOf(videoId: String): File = File(coverFolder, "$videoId.jpg")
 
+    fun measureSpace() = Space(
+        usedByMusic = allFiles().sumOf { it.length() },
+        free = audioFolder.usableSpace,
+    )
+
     /** Deletes unfinished downloads that will not be continued. Finished songs are never touched. */
     fun deleteUnusedParts(videosInQueue: Set<String>) {
         for (part in unfinishedFiles()) {
@@ -42,12 +50,10 @@ class MusicFiles(root: File) {
             .forEach { it.delete() }
     }
 
-    private fun unfinishedFiles(): List<File> {
-        val folders = listOf(audioFolder, coverFolder)
-        val files = folders.flatMap { it.listFiles().orEmpty().toList() }
+    private fun unfinishedFiles(): List<File> = allFiles().filter { it.name.endsWith(".part") }
 
-        return files.filter { it.name.endsWith(".part") }
-    }
+    private fun allFiles(): List<File> =
+        listOf(audioFolder, coverFolder).flatMap { it.listFiles().orEmpty().toList() }
 
     private companion object {
         val AUDIO_EXTENSIONS = listOf("webm", "m4a")

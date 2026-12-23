@@ -1,5 +1,6 @@
 package app.musicapp.ui
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,14 +17,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.musicapp.R
+import app.musicapp.library.Space
 
 @Composable
-fun SyncScreen(model: SyncViewModel) {
+fun SyncScreen(model: SyncViewModel, backupModel: BackupViewModel) {
     val state by model.state.collectAsState()
+    val isDailyOn by model.isDailyOn.collectAsState()
+    val space by model.space.collectAsState()
     val askForNotifications = rememberNotificationQuestion()
 
     if (!state.isLoaded) {
@@ -47,7 +52,10 @@ fun SyncScreen(model: SyncViewModel) {
             item { SyncStatusCard(state, onSync = sync, onStop = model::stop) }
         }
 
-        item { WifiSwitch(state.wifiOnly, model::changeWifiOnly) }
+        item { SwitchRow(R.string.wifi_only, state.wifiOnly, model::changeWifiOnly) }
+        item { SwitchRow(R.string.daily_sync, isDailyOn, model::changeDaily) }
+        item { SpaceLine(space) }
+        item { BackupCard(backupModel) }
 
         if (state.failedSongs.isNotEmpty()) {
             item { SectionTitle(R.string.not_downloaded) }
@@ -88,7 +96,7 @@ private fun SectionTitle(title: Int) {
 }
 
 @Composable
-private fun WifiSwitch(isOn: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: Int, isOn: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -96,7 +104,20 @@ private fun WifiSwitch(isOn: Boolean, onChange: (Boolean) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.wifi_only))
+        Text(stringResource(title))
         Switch(checked = isOn, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun SpaceLine(space: Space?) {
+    if (space == null) {
+        return
+    }
+
+    val context = LocalContext.current
+    val used = Formatter.formatShortFileSize(context, space.usedByMusic)
+    val free = Formatter.formatShortFileSize(context, space.free)
+
+    Text(stringResource(R.string.space, used, free))
 }

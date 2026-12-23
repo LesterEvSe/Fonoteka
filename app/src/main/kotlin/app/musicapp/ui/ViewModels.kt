@@ -7,5 +7,16 @@ import app.musicapp.AppParts
 
 fun createViewModels(parts: AppParts): ViewModelProvider.Factory = viewModelFactory {
     initializer { AddViewModel(parts.links, parts.scheduler, parts.settings) }
-    initializer { SyncViewModel(parts.library, parts.scheduler, parts.pause, parts.network, parts.settings) }
+    initializer {
+        SyncViewModel(
+            parts.library,
+            parts.files,
+            parts.scheduler,
+            parts.dailySync,
+            parts.pause,
+            parts.network,
+            parts.settings,
+        )
+    }
+    initializer { BackupViewModel(parts.library, parts.backup, parts.syncRun, parts.scheduler, parts.resolver) }
 }

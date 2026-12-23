@@ -62,6 +62,26 @@
     <string name="song_unavailable">Private or removed on YouTube</string>
     <string name="song_not_found">YouTube gave no audio</string>
 
+    <!-- Daily sync, space and backup, on the Sync screen -->
+    <string name="daily_sync">Sync every day</string>
+    <string name="space">Music: %1$s. Free on the phone: %2$s</string>
+    <string name="backup">Backup</string>
+    <string name="backup_explained">Saves your list of songs and playlists to a file, without the music itself.</string>
+    <string name="save_copy">Save a copy</string>
+    <string name="restore">Restore</string>
+    <string name="copy_saved">The copy is saved</string>
+    <string name="copy_not_saved">The copy was not saved. Try another place</string>
+    <string name="restored">Restored. Missing songs will be downloaded again</string>
+    <string name="not_restored">This did not work. Your list was not changed</string>
+    <string name="bad_copy">This file is damaged or is not a MusicApp copy. Your list was not changed</string>
+    <string name="newer_copy">This copy is from a newer MusicApp. Update the app first. Your list was not changed</string>
+    <string name="replace_question">Replace your list?</string>
+    <string name="list_now">Now: %1$s</string>
+    <string name="list_in_copy">In the copy: %1$s</string>
+    <string name="replace_explained">The copy replaces the list you have now. The music on the phone is not deleted.</string>
+    <string name="replace">Replace</string>
+    <string name="cancel">Cancel</string>
+
     <plurals name="not_checked_links">
         <item quantity="one">%d link is not checked. It stays here, try it later.</item>
         <item quantity="other">%d links are not checked. They stay here, try them later.</item>
