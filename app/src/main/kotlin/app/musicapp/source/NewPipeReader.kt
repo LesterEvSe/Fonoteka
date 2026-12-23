@@ -52,7 +52,7 @@ class NewPipeReader(http: OkHttpClient) : PlaylistReader {
 }
 
 /** Runs blocking library code on a background thread and translates its errors. */
-private suspend fun <T> askYouTube(question: () -> T): T = runInterruptible(Dispatchers.IO) {
+internal suspend fun <T> askYouTube(question: () -> T): T = runInterruptible(Dispatchers.IO) {
     try {
         question()
     } catch (error: ExtractionException) {
