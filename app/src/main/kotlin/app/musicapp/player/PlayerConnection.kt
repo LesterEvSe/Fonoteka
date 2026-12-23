@@ -100,6 +100,13 @@ class PlayerConnection(context: Context) {
     }
 
     private fun update(player: Player) {
+        // A restored queue is not loaded yet, so the length of the song is not known. prepare() does not play.
+        val isNotLoaded = player.playbackState == Player.STATE_IDLE && player.playerError == null
+
+        if (isNotLoaded && player.mediaItemCount > 0) {
+            player.prepare()
+        }
+
         val item = player.currentMediaItem
         val song = item?.mediaMetadata
 
