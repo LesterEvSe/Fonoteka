@@ -6,17 +6,15 @@ Versions: NewPipeExtractor 0.27.2 (the newest official release), OkHttp 5.5.1, K
 
 ## Result in short
 
-**Reading playlists, search and covers work. Downloading is not reliable: YouTube refused the 4th song.**
+**Reading playlists, search, covers and downloading work. For downloading we use our own small code, because YouTube refuses NewPipeExtractor at random.**
 
 | Question | Result |
 |---|---|
 | 1. Playlist with more than 100 songs | Works |
 | 2. Search in YouTube Music | Works, but the library does not return the album of a song |
 | 3. Download three songs with covers | Works, 3 of 3 |
-| 4. Download 30 songs in a row | **Failed.** The first song got HTTP 403, and the test was stopped |
+| 4. Download 30 songs in a row | Works, 30 of 30. The first try with NewPipeExtractor failed |
 | 5. Spotify link | Works, gives only name and cover |
-
-Step 2 should not start with NewPipeExtractor 0.27.2 as the only way to download.
 
 ## 1. Playlists
 
@@ -65,24 +63,21 @@ Covers:
 
 ## 4. Thirty songs in a row
 
-**0 of 30 downloaded.** The test was set to stop at the first sign of a block, and it stopped at the first song.
+**The first try failed.** With NewPipeExtractor, YouTube refused the 4th audio file of the day with HTTP 403. YouTube puts every visitor into random test groups. In one group (52227522) it refused 4 of 5 songs, in other groups 0 of 6. The browser name in the request and waiting did not help. NewPipe has the same problem open since September ([issue 13824](https://github.com/TeamNewPipe/NewPipe/issues/13824)). The test group is our best explanation, not a proven one.
 
-- All 6 requests for information about the song returned HTTP 200.
-- The request for the audio file returned **HTTP 403** (refused).
-- This was the 4th audio file requested that day, about one minute after the first three.
-- The test did not try again and did not try another way to get the file.
+**The second try works.** Our own small code asks for the audio as YouTube's Samsung TV app, without signing in. YouTube refuses this audio too if we ask before the ad in front of the song would have ended. The same link gave 403 at once and worked 8 seconds later. So the code waits for that time, usually about 6 seconds.
 
-This is a known problem. NewPipe has had it open since 14 September 2026 as "poToken enforcement on VISIONOS client" ([issue 13824](https://github.com/TeamNewPipe/NewPipe/issues/13824)). YouTube wants a proof that the request comes from its own app. The library downloads through only one type of YouTube client, and this is the one YouTube now checks. On 23 December the NewPipe team [wrote](https://github.com/TeamNewPipe/NewPipe/issues/14172#issuecomment-7988428991) that they are writing support for YouTube's new download method (SABR), and that it takes time. There is no release date.
+| Test | Result |
+|---|---|
+| 30 songs in a row | 30 of 30 |
+| 10 songs in a new process, 17 minutes later | 10 of 10 |
+| 10 songs in the test group where NewPipeExtractor was refused | 10 of 10 |
+| Fallback: iOS Producer app, only AAC at about 130 kbps | 3 of 3 |
 
-We think this is the cause of our 403, because the error and the client are the same. We could not prove it.
-
-We do not know:
-
-- how often it happens, and whether it goes away after some time;
-- whether pauses help;
-- the speed over many downloads.
-
-One difference from the real app: the test asked for audio files with a browser name in the request. The first three songs worked in the same way.
+- Files in the first two tests have the exact size and were decoded from start to end without errors.
+- All songs from the TV app are Opus, 145 kbps on average.
+- One song takes about 15 seconds, including pauses. That is about 25 minutes for 100 songs and 4 hours for 1,000.
+- There was no CAPTCHA and no "too many requests" answer.
 
 ## 5. Spotify link
 
@@ -99,16 +94,16 @@ Address: `https://open.spotify.com/oembed?url=<link>`, no account needed.
 
 ## What this means for the plan
 
-- **Decision needed before step 2:** how to download. NewPipeExtractor 0.27.2 is good enough for playlists, search and covers, but not proven for audio.
-- Step 1 does not depend on this.
+- NewPipeExtractor 0.27.2 is used for playlists, search and covers. Audio links come from our own code.
+- YouTube will change this again. The details of the TV app are in one file, so they are quick to update.
 - A 403 is a new kind of failure. The app must stop all downloads and try later, not mark the song as unavailable.
 - The same song can be in one playlist twice, so the position must be saved, not only the song.
 - Matching in step 4 cannot use the album from search.
 
 ## Not tested
 
-- `youtubedl-android`, the fallback from the plan. It is an Android library and needs an emulator, which is not on the laptop yet. It uses yt-dlp, and we do not know whether YouTube refuses it too. Its last release is from November 2025.
-- 30 songs in a row, because of the block.
+- Anything on Android. YouTube's script needs 120-150 MB of memory for a moment, and may take several seconds on a phone.
+- More than 30 songs in one session, files over 10 MB, and ads longer than about 6 seconds.
 - Downloading and playing M4A files.
 - Playing WebM files in the Android player.
 - Short Spotify links (`spotify.link`).
@@ -116,12 +111,10 @@ Address: `https://open.spotify.com/oembed?url=<link>`, no account needed.
 
 ## Music used
 
-Only these songs were downloaded. All are by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+The first tests used these songs. The later tests used other songs of the same author under the same licence. All are by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Song | Source |
 |---|---|
 | Chipper Doodle | https://music.youtube.com/watch?v=5X7H8QntGjE |
 | Fluffing a Duck | https://music.youtube.com/watch?v=CJeGZaKESQs |
 | Carefree | https://www.youtube.com/watch?v=owrhKIN3Y90 |
-
-"Deliberate Thought" (https://www.youtube.com/watch?v=g2M30iivWvU), same author and licence, was refused by YouTube.

@@ -1,16 +1,14 @@
 # MusicApp: plan
 
-Version 0.5, 23 December 2026. Replaces the server-based draft of 14 December.
+Version 0.6, 23 December 2026. Replaces the server-based draft of 14 December.
 
 This is the only planning document: what we build, why, where we are and what comes next.
 
 ## Progress
 
-**Next:** a download method that passes the 30-song test left from step 0. Then step 2.
+**Next:** step 2. All tests of step 0 passed on the laptop, results are in `docs/checks.md`.
 
-**Open problem:** YouTube refused the 4th audio download (HTTP 403). Playlists, search, covers and Spotify links work. Results are in `docs/checks.md`. Step 2 does not start until we have a way to download that passes the 30-song test.
-
-- [ ] Step 0. Test the risky parts (4 of 5 tests passed, downloading 30 songs failed)
+- [x] Step 0. Test the risky parts
 - [x] Step 1. Project and scripts
 - [ ] Step 2. YouTube to phone
 - [ ] Step 3. Library and player (the app becomes usable here)
@@ -40,7 +38,7 @@ An Android app for one person that:
 | Sources | YouTube and Spotify | Nothing else is needed now. Other sites may come later |
 | Language | Kotlin | It works directly with Android downloads, background work and media |
 | Existing apps | Write our own small app, do not fork YTDLnis | YTDLnis has about 55,000 lines, and we need a small part of it |
-| YouTube access | NewPipeExtractor library, used unchanged | YouTube changes often, and the NewPipe team already follows those changes |
+| YouTube access | NewPipeExtractor library, used unchanged, for playlists, search and covers. Our own small code for audio | YouTube refuses NewPipeExtractor's audio links at random, and our code passed the test |
 | Spotify access | A small separate module | Spotify changes its API and rules often. A change there must not affect the rest of the app |
 | Adding music | One **Add** screen for all YouTube and Spotify links | There are many links, so you paste them together and the app decides what each one is |
 | Player | Built into the app | Covers and offline playback work without a second app, tags or audio conversion |
@@ -127,7 +125,7 @@ The project has two modules:
 | `player` | Playback, notification, lock-screen controls |
 | `ui` | Screens |
 
-All YouTube code stays behind one interface. Reading (playlists, search, covers) and downloading audio are separate parts of it, because downloading breaks more often. The planned replacement for downloading is `youtubedl-android`. It is not tested yet, and YouTube may refuse it too.
+All YouTube code stays behind one interface. Reading (playlists, search, covers) and audio links are separate parts, because audio breaks more often. Our code asks for audio as YouTube's TV app and waits until the ad before the song would have ended. The fallback is the iOS Producer app, which gives only AAC. The details of both apps are in one file.
 
 ### The Spotify module
 
@@ -230,9 +228,7 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 - Download 30 songs in a row and see whether YouTube blocks it.
 - Look up a shared Spotify link.
 
-**Done when:** results are written in `docs/checks.md`. If NewPipeExtractor fails, the same tests are run with `youtubedl-android`, and this plan is updated.
-
-**Left to do:** the 30-song test with `youtubedl-android`. It is an Android library, so it runs in the emulator after step 1. If it is refused too, we stop and decide what to do before step 2.
+**Done when:** results are written in `docs/checks.md`. If one way fails, another one is tested, and this plan is updated.
 
 ### Step 1. Project and scripts
 
@@ -243,6 +239,7 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 
 ### Step 2. YouTube to phone
 
+- First, move the tested audio code into the app and download a few songs in the emulator. Check memory and time.
 - **Add** screen for YouTube links: one or many, songs and playlists. Links already added are skipped.
 - Press **Sync**, download audio and covers.
 - Progress, errors, retry, Wi-Fi only by default.
@@ -337,7 +334,7 @@ The scope is optional. It is the module or package name: `spotify`, `source`, `m
 
 | Risk | Chance | What we do |
 |---|---|---|
-| YouTube changes and downloads stop | High, happening now | NewPipeExtractor 0.27.2 is the newest version and has no fix yet. Test `youtubedl-android`, watch for a new version. Downloaded music keeps playing |
+| YouTube changes and downloads stop | High | Update the TV app details, using yt-dlp as the example. The fallback is the iOS Producer app. Downloaded music keeps playing |
 | YouTube limits requests | High | Download one song at a time, with pauses. Stop the queue when YouTube refuses, and continue later |
 | Spotify changes its API, links or file format | High | Fix or replace one reader. Everything else keeps working |
 | Wrong song matched from Spotify | Medium | Strict automatic matching, review screen, manual choice |
@@ -367,7 +364,7 @@ Later versions are installed the same way, over the old one. The music stays.
 ## 11. Sources
 
 - NewPipeExtractor: https://github.com/TeamNewPipe/NewPipeExtractor
-- youtubedl-android, the fallback: https://github.com/yausername/youtubedl-android
+- yt-dlp, the example for our audio code: https://github.com/yt-dlp/yt-dlp and https://github.com/yt-dlp/ejs
 - YTDLnis: https://github.com/deniscerri/ytdlnis
 - Spotify access tiers, Premium requirement: https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers
 - Spotify data file contents: https://support.spotify.com/us/article/understanding-my-data/
