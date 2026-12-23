@@ -1,0 +1,17 @@
+{
+  "tracks": [
+    {
+      "artist": "The Example Band",
+      "album": "Invented Songs",
+      "track": "Glass Kite",
+      "uri": "spotify:track:0000000000000000000004"
+    }
+  ],
+  "albums": [],
+  "shows": [],
+  "episodes": [],
+  "bannedTracks": [],
+  "artists": [],
+  "bannedArtists": [],
+  "other": []
+}

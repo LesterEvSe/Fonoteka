@@ -1,0 +1,70 @@
+{
+  "playlists": [
+    {
+      "name": "Evening",
+      "lastModifiedDate": "2026-01-02",
+      "collaborators": [],
+      "items": [
+        {
+          "track": {
+            "trackName": "Paper Boats",
+            "artistName": "The Example Band",
+            "albumName": "Invented Songs",
+            "trackUri": "spotify:track:0000000000000000000001"
+          },
+          "episode": null,
+          "audiobook": null,
+          "localTrack": null,
+          "addedDate": "2026-01-01"
+        },
+        {
+          "track": null,
+          "episode": {
+            "episodeName": "Episode 1",
+            "showName": "Invented Podcast",
+            "episodeUri": "spotify:episode:0000000000000000000002"
+          },
+          "audiobook": null,
+          "localTrack": null,
+          "addedDate": "2026-01-01"
+        },
+        {
+          "track": null,
+          "episode": null,
+          "audiobook": {
+            "chapterName": "Chapter 1"
+          },
+          "localTrack": null,
+          "addedDate": "2026-01-01"
+        },
+        {
+          "track": null,
+          "episode": null,
+          "audiobook": null,
+          "localTrack": {
+            "uri": "spotify:local:My+Friend::Garage+Demo%3A+Take+2:125"
+          },
+          "addedDate": "2026-01-01"
+        },
+        {
+          "track": {
+            "trackName": "Paper Boats",
+            "artistName": "The Example Band",
+            "albumName": "Invented Songs",
+            "trackUri": "spotify:track:0000000000000000000001"
+          },
+          "addedDate": "2026-01-02"
+        }
+      ],
+      "description": null,
+      "numberOfFollowers": 0
+    },
+    {
+      "name": "Nothing here yet",
+      "lastModifiedDate": "2026-01-02",
+      "items": [],
+      "description": null,
+      "numberOfFollowers": 0
+    }
+  ]
+}

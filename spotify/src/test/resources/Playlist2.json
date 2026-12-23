@@ -1,0 +1,24 @@
+{
+  "playlists": [
+    {
+      "name": "Evening",
+      "items": [
+        {
+          "track": {
+            "trackName": "Вигадана пісня",
+            "artistName": "Приклад",
+            "albumName": "Їжак",
+            "trackUri": "spotify:track:0000000000000000000003"
+          }
+        }
+      ]
+    },
+    {
+      "name": "夜の音楽",
+      "items": [
+        { "track": { "trackName": "Only a title" } },
+        { "track": { "artistName": "Only an artist" } }
+      ]
+    }
+  ]
+}
