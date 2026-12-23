@@ -1,5 +1,6 @@
 package app.musicapp
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +28,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // Not again after a rotation or a restart of the app.
+        if (savedInstanceState == null) {
+            readShared(intent)
+        }
+
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
 
@@ -34,5 +40,21 @@ class MainActivity : ComponentActivity() {
                 MainScreen(libraryModel, addModel, syncModel, backupModel)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readShared(intent)
+    }
+
+    private fun readShared(intent: Intent) {
+        // The list of recent apps gives the old intent again.
+        val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+
+        if (intent.action != Intent.ACTION_SEND || isOld) {
+            return
+        }
+
+        intent.getStringExtra(Intent.EXTRA_TEXT)?.let(addModel::addShared)
     }
 }

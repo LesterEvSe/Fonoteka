@@ -40,11 +40,26 @@ class AddViewModel(
 
     private var checking: Job? = null
 
+    private val sharedState = MutableStateFlow(false)
+
+    /** A shared text arrived, and the Add page must be shown. */
+    val hasShared: StateFlow<Boolean> = sharedState
+
     /** The list below the field belongs to the old text, so it disappears. */
     fun changeText(text: String) {
         checking?.cancel()
         settings.pastedText = text
         currentState.value = AddState(text)
+    }
+
+    /** Only fills the field. Nothing is checked or downloaded without a tap. */
+    fun addShared(text: String) {
+        changeText(addSharedText(currentState.value.text, text))
+        sharedState.value = true
+    }
+
+    fun sharedShown() {
+        sharedState.value = false
     }
 
     fun check() {
