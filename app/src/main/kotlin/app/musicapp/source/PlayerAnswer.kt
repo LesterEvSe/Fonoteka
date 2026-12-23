@@ -59,6 +59,12 @@ fun chooseBest(offered: List<OfferedAudio>): OfferedAudio {
     return offered.maxWith(order)
 }
 
+/**
+ * YouTube's words for "too many requests". The status next to them can be the same as for a removed
+ * song. Compare with YoutubeIE._real_extract in yt-dlp.
+ */
+private val refusals = listOf("not a bot", "available, try again later")
+
 private fun checkPlayable(playability: JsonObject) {
     val status = playability.getString("status", "no status")
     val reason = playability.getString("reason", "no reason")
@@ -68,7 +74,7 @@ private fun checkPlayable(playability: JsonObject) {
         return
     }
 
-    if ("not a bot" in reason) {
+    if (isRefused(playability)) {
         throw YouTubeRefusedException(message)
     }
 
@@ -77,6 +83,25 @@ private fun checkPlayable(playability: JsonObject) {
     }
 
     throw AudioNotFoundException(message)
+}
+
+private fun isRefused(playability: JsonObject): Boolean {
+    val screen = playability.getObject("errorScreen")
+
+    if (screen.has("playerCaptchaViewModel")) {
+        return true
+    }
+
+    val details = readText(screen.getObject("playerErrorMessageRenderer").getObject("subreason"))
+    val text = playability.getString("reason", "") + " " + details
+
+    return refusals.any { it in text }
+}
+
+/** YouTube writes a text in one piece or in several. */
+private fun readText(text: JsonObject): String {
+    val pieces = text.getArray("runs").filterIsInstance<JsonObject>().map { it.getString("text", "") }
+    return text.getString("simpleText", "") + pieces.joinToString("")
 }
 
 private fun readAudio(json: JsonObject): OfferedAudio? {

@@ -60,6 +60,30 @@ class PlayerAnswerTest {
         }
     }
 
+    /** The same signs as in yt-dlp, see YoutubeIE._real_extract. */
+    @Test
+    fun `too many requests and a captcha stop the queue, whatever the status is`() {
+        val text = "This content isn't available, try again later"
+        val inReason = """"reason": "$text""""
+        val inDetails = """"reason": "Video unavailable", "errorScreen": {
+            "playerErrorMessageRenderer": {"subreason": {"simpleText": "$text."}}
+        }"""
+        val inParts = """"reason": "Video unavailable", "errorScreen": {
+            "playerErrorMessageRenderer": {"subreason": {"runs": [{"text": "$text"}, {"text": "."}]}}
+        }"""
+        val captcha = """"reason": "Video unavailable", "errorScreen": {"playerCaptchaViewModel": {}}"""
+
+        for (status in listOf("ERROR", "UNPLAYABLE")) {
+            for (problem in listOf(inReason, inDetails, inParts, captcha)) {
+                val playability = """{"status": "$status", $problem}"""
+
+                assertFailsWith<YouTubeRefusedException>(playability) {
+                    readPlayerAnswer(playerAnswer(playability = playability), "song1")
+                }
+            }
+        }
+    }
+
     @Test
     fun `removed and private songs are unavailable`() {
         val removed = """{"status": "ERROR", "reason": "This video is unavailable"}"""
