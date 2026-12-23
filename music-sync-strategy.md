@@ -1,15 +1,17 @@
 # MusicApp: plan
 
-Version 0.4, 23 December 2026. Replaces the server-based draft of 14 December.
+Version 0.5, 23 December 2026. Replaces the server-based draft of 14 December.
 
 This is the only planning document: what we build, why, where we are and what comes next.
 
 ## Progress
 
-**Next:** step 0. No test has been completed yet, and there is no app code.
+**Next:** a download method that passes the 30-song test left from step 0. Then step 2.
 
-- [ ] Step 0. Test the risky parts
-- [ ] Step 1. Project and scripts
+**Open problem:** YouTube refused the 4th audio download (HTTP 403). Playlists, search, covers and Spotify links work. Results are in `docs/checks.md`. Step 2 does not start until we have a way to download that passes the 30-song test.
+
+- [ ] Step 0. Test the risky parts (4 of 5 tests passed, downloading 30 songs failed)
+- [x] Step 1. Project and scripts
 - [ ] Step 2. YouTube to phone
 - [ ] Step 3. Library and player (the app becomes usable here)
 - [ ] Step 4. Spotify import
@@ -125,7 +127,7 @@ The project has two modules:
 | `player` | Playback, notification, lock-screen controls |
 | `ui` | Screens |
 
-All YouTube code stays behind one interface. If NewPipeExtractor stops working, it can be replaced by `youtubedl-android` without changing the rest of the app.
+All YouTube code stays behind one interface. Reading (playlists, search, covers) and downloading audio are separate parts of it, because downloading breaks more often. The planned replacement for downloading is `youtubedl-android`. It is not tested yet, and YouTube may refuse it too.
 
 ### The Spotify module
 
@@ -196,7 +198,7 @@ The old draft left this part for you to design. This is my proposal, so please c
 | `tracks` | Title, artist, album, length, audio file, cover file, state |
 | `links` | Which YouTube video or Spotify song belongs to which track, and whether you chose it yourself |
 | `playlists` | Name, source, link, last sync |
-| `playlist_tracks` | Songs in each playlist and their order |
+| `playlist_tracks` | Songs in each playlist and their position. The same song can be in a playlist twice |
 
 Rules:
 
@@ -206,11 +208,11 @@ Rules:
 - **Nothing is deleted automatically.** If a song disappears from a playlist or from YouTube, the file stays on the phone.
 - **Interruptions are safe.** A download goes to a temporary file and enters the library only when it is complete.
 
-Song states: `found → matching → needs review → queued → downloading → ready`. YouTube songs skip matching and review. A failed song is either retried later (no internet, too many requests) or marked unavailable (video removed).
+Song states: `found → matching → needs review → queued → downloading → ready`. YouTube songs skip matching and review. A failed song is either retried later (no internet, too many requests, refused by YouTube) or marked unavailable (video removed or private). If YouTube refuses a download, the whole queue stops and continues later. A refused song is never marked unavailable.
 
 ### Files
 
-- **Audio:** usually Opus at 130–160 kbps, or M4A if there is no Opus. The player supports both.
+- **Audio:** usually Opus in a WebM file at 140–160 kbps, or M4A if there is no Opus. The player supports both.
 - **Covers:** a separate picture for each song. Square album art is preferred. A video thumbnail is cropped to a square.
 - **Place:** the app's own folder. App updates keep it, but **uninstalling the app deletes the music**. This is why backup is part of the plan (step 6).
 - **Other players:** the files will not contain title or cover tags, so other players will not show them properly. Export with tags is on the "later" list.
@@ -229,6 +231,8 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 - Look up a shared Spotify link.
 
 **Done when:** results are written in `docs/checks.md`. If NewPipeExtractor fails, the same tests are run with `youtubedl-android`, and this plan is updated.
+
+**Left to do:** the 30-song test with `youtubedl-android`. It is an Android library, so it runs in the emulator after step 1. If it is refused too, we stop and decide what to do before step 2.
 
 ### Step 1. Project and scripts
 
@@ -257,7 +261,7 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 - The **Add** screen accepts Spotify links and the Spotify data file.
 - Find songs on YouTube Music, show uncertain ones for review.
 - A Spotify playlist link is connected to the playlist with the same name in the data file. If there is no file yet, the app explains how to get it.
-- Score by title, artist and album. Live versions, covers and remixes get a lower score unless the original is one.
+- Score by title and artist. Search does not return the album of a song, so the album is checked by opening the song or through album search, only when it is needed. Live versions, covers and remixes get a lower score unless the original is one.
 - Spotify's description of the data file does not mention song length. If a reader gives the length, it is compared too. If not, a song is accepted automatically only when title and artist clearly match an official YouTube Music song. Everything else goes to review.
 - If the file has no Spotify IDs, a song is recognised by title, artist and album instead.
 
@@ -333,8 +337,8 @@ The scope is optional. It is the module or package name: `spotify`, `source`, `m
 
 | Risk | Chance | What we do |
 |---|---|---|
-| YouTube changes and downloads stop | High | Update NewPipeExtractor. Downloaded music keeps playing |
-| YouTube limits requests | Medium | Download one or two songs at a time, with pauses, and continue later |
+| YouTube changes and downloads stop | High, happening now | NewPipeExtractor 0.27.2 is the newest version and has no fix yet. Test `youtubedl-android`, watch for a new version. Downloaded music keeps playing |
+| YouTube limits requests | High | Download one song at a time, with pauses. Stop the queue when YouTube refuses, and continue later |
 | Spotify changes its API, links or file format | High | Fix or replace one reader. Everything else keeps working |
 | Wrong song matched from Spotify | Medium | Strict automatic matching, review screen, manual choice |
 | The phone stops background sync. Xiaomi HyperOS is known for this | High | Show progress in a notification, continue from the same place, and guide you to the Autostart and battery settings |
