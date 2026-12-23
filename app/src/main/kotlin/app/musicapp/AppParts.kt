@@ -1,0 +1,62 @@
+package app.musicapp
+
+import android.content.Context
+import android.net.ConnectivityManager
+import app.musicapp.download.AudioDownloader
+import app.musicapp.download.CoverDownloader
+import app.musicapp.download.DownloadQueue
+import app.musicapp.download.NetworkRule
+import app.musicapp.download.PlaylistSync
+import app.musicapp.download.SongDownloader
+import app.musicapp.download.SyncPause
+import app.musicapp.download.SyncRun
+import app.musicapp.download.SyncScheduler
+import app.musicapp.library.Library
+import app.musicapp.library.LinkChecker
+import app.musicapp.library.MusicDatabase
+import app.musicapp.library.MusicFiles
+import app.musicapp.library.Settings
+import app.musicapp.source.NewPipeReader
+import app.musicapp.source.YouTubeAudio
+import app.musicapp.source.YouTubeCovers
+import app.musicapp.source.YouTubeOEmbed
+import java.time.Duration
+import okhttp3.ConnectionPool
+import okhttp3.OkHttpClient
+
+/** Creates the parts of the app and connects them. There is one object for the whole app. */
+class AppParts(context: Context) {
+    private val files = MusicFiles(context.filesDir)
+    val library = Library(MusicDatabase.open(context))
+    val settings = Settings(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
+    val pause = SyncPause(context.getSharedPreferences("pause", Context.MODE_PRIVATE))
+    val network = NetworkRule(context.getSystemService(ConnectivityManager::class.java), settings)
+    val scheduler = SyncScheduler(context, settings, pause)
+
+    /** For links pasted by the user. It works on any network. */
+    private val readingHttp = OkHttpClient.Builder()
+        .connectTimeout(Duration.ofSeconds(20))
+        .readTimeout(Duration.ofSeconds(30))
+        .build()
+
+    /** For songs and covers. It has its own connections, because it obeys the Wi-Fi setting. */
+    private val downloadHttp = readingHttp.newBuilder()
+        .connectionPool(ConnectionPool())
+        .addNetworkInterceptor(network)
+        .build()
+
+    private val playlistReader = NewPipeReader(readingHttp)
+    private val songs = SongDownloader(YouTubeAudio(downloadHttp), AudioDownloader(downloadHttp), files)
+    private val covers = CoverDownloader(downloadHttp, YouTubeCovers, files)
+
+    val links = LinkChecker(library, YouTubeOEmbed(readingHttp), playlistReader)
+
+    val syncRun = SyncRun(
+        library = library,
+        files = files,
+        playlists = PlaylistSync(library, playlistReader),
+        queue = DownloadQueue(library, songs, covers, network::isAllowedNow),
+        songs = songs,
+        pause = pause,
+    )
+}

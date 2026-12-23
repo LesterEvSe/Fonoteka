@@ -4,38 +4,31 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import app.musicapp.ui.AddViewModel
+import app.musicapp.ui.MainScreen
+import app.musicapp.ui.SyncViewModel
+import app.musicapp.ui.createViewModels
 
 class MainActivity : ComponentActivity() {
+    private val parts by lazy { (application as MusicApp).parts }
+    private val addModel: AddViewModel by viewModels { createViewModels(parts) }
+    private val syncModel: SyncViewModel by viewModels { createViewModels(parts) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
-            MaterialTheme {
-                StartScreen()
-            }
-        }
-    }
-}
+            val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
 
-@Composable
-private fun StartScreen() {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-            )
+            MaterialTheme(colors) {
+                MainScreen(addModel, syncModel)
+            }
         }
     }
 }

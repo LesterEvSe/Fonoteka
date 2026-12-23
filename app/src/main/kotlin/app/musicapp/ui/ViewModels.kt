@@ -1,0 +1,11 @@
+package app.musicapp.ui
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.musicapp.AppParts
+
+fun createViewModels(parts: AppParts): ViewModelProvider.Factory = viewModelFactory {
+    initializer { AddViewModel(parts.links, parts.scheduler, parts.settings) }
+    initializer { SyncViewModel(parts.library, parts.scheduler, parts.pause, parts.network, parts.settings) }
+}

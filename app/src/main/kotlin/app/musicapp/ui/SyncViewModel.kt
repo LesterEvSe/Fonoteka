@@ -1,0 +1,94 @@
+package app.musicapp.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.musicapp.download.NetworkRule
+import app.musicapp.download.SyncPause
+import app.musicapp.download.SyncScheduler
+import app.musicapp.library.Library
+import app.musicapp.library.PlaylistSummary
+import app.musicapp.library.Settings
+import app.musicapp.library.StateCount
+import app.musicapp.library.Track
+import app.musicapp.library.TrackState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Instant
+
+class SyncViewModel(
+    private val library: Library,
+    private val scheduler: SyncScheduler,
+    private val pause: SyncPause,
+    private val network: NetworkRule,
+    private val settings: Settings,
+) : ViewModel() {
+    val state: StateFlow<SyncState> = createState()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SyncState())
+
+    /** Reads all playlists again and gives failed songs a new chance. Also ends a pause. */
+    fun sync() {
+        viewModelScope.launch {
+            library.playlists.readAllAgain()
+            library.tracks.putBackInQueue(listOf(TrackState.FAILED))
+            pause.skip()
+            scheduler.start()
+        }
+    }
+
+    fun stop() = scheduler.stop()
+
+    fun retry(track: Track) {
+        viewModelScope.launch {
+            library.tracks.retry(track.id)
+            scheduler.start()
+        }
+    }
+
+    fun changeWifiOnly(value: Boolean) {
+        viewModelScope.launch { scheduler.changeWifiOnly(value) }
+    }
+
+    private fun createState(): Flow<SyncState> = combine(
+        watchStatus(),
+        watchSongs(),
+        library.playlists.watchAll(),
+        settings.wifiOnly,
+        ::fillState,
+    )
+
+    private fun watchStatus(): Flow<SyncStatus> =
+        combine(scheduler.watch(), pause.current, network.watchAllowed()) { work, currentPause, isAllowed ->
+            findStatus(work.map { it.state }, currentPause, isAllowed, Instant.now())
+        }
+
+    private fun watchSongs(): Flow<Songs> =
+        combine(library.tracks.watchCounts(), library.tracks.watchCurrent(), library.tracks.watchFailed(), ::Songs)
+
+    private fun fillState(
+        status: SyncStatus,
+        songs: Songs,
+        playlists: List<PlaylistSummary>,
+        wifiOnly: Boolean,
+    ) = SyncState(
+        status = status,
+        playlists = playlists,
+        failedSongs = songs.failed,
+        currentSong = songs.current?.title,
+        readySongs = songs.count(TrackState.READY),
+        songsLeft = songs.count(TrackState.QUEUED) + songs.count(TrackState.DOWNLOADING),
+        wifiOnly = wifiOnly,
+        isLoaded = true,
+    )
+
+    private class Songs(
+        private val counts: List<StateCount>,
+        val current: Track?,
+        val failed: List<Track>,
+    ) {
+        fun count(state: TrackState): Int = counts.firstOrNull { it.state == state }?.count ?: 0
+    }
+}
