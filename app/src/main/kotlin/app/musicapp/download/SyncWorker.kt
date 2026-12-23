@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 /** Runs [SyncRun] in the background. Android can stop and start it at any time. */
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     private val app = (context.applicationContext as MusicApp).parts
-    private val notification = SyncNotification(context, app.library, id)
+    private val notification = SyncNotification(context, app.library, app.matches, id)
 
     override suspend fun doWork(): Result = coroutineScope {
         if (!app.pause.timeLeft().isZero) {

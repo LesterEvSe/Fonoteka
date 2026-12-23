@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import app.musicapp.MainActivity
 import app.musicapp.R
 import app.musicapp.library.Library
+import app.musicapp.library.Matches
 import app.musicapp.library.StateCount
 import app.musicapp.library.TrackState
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,8 @@ data class SyncProgress(
     val songTitle: String?,
     val finished: Int,
     val total: Int,
+    /** Spotify songs that Sync still has to find on YouTube. */
+    val toSearch: Int = 0,
 ) {
     val hasSongs: Boolean
         get() = finished < total
@@ -38,14 +41,19 @@ data class SyncProgress(
 class SyncNotification(
     private val context: Context,
     private val library: Library,
+    private val matches: Matches,
     private val workId: UUID,
 ) {
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var readyAtStart: Int? = null
 
     fun watch(): Flow<SyncProgress> =
-        combine(library.tracks.watchCounts(), library.tracks.watchCurrent()) { counts, current ->
-            createProgress(counts, current?.title)
+        combine(
+            library.tracks.watchCounts(),
+            library.tracks.watchCurrent(),
+            matches.watchWaiting(),
+        ) { counts, current, toSearch ->
+            createProgress(counts, current?.title, toSearch)
         }.distinctUntilChanged().conflate()
 
     fun createForegroundInfo(progress: SyncProgress): ForegroundInfo =
@@ -55,7 +63,7 @@ class SyncNotification(
 
     fun remove() = manager.cancel(NOTIFICATION_ID)
 
-    private fun createProgress(counts: List<StateCount>, title: String?): SyncProgress {
+    private fun createProgress(counts: List<StateCount>, title: String?, toSearch: Int): SyncProgress {
         val byState = counts.associate { it.state to it.count }
         val ready = byState[TrackState.READY] ?: 0
         val queued = byState[TrackState.QUEUED] ?: 0
@@ -65,7 +73,7 @@ class SyncNotification(
         readyAtStart = before
         val finished = ready - before
 
-        return SyncProgress(title, finished, finished + queued + downloading)
+        return SyncProgress(title, finished, finished + queued + downloading, toSearch)
     }
 
     private fun create(progress: SyncProgress): Notification {
@@ -92,7 +100,8 @@ class SyncNotification(
             builder.setContentText(progress.songTitle)
             builder.setProgress(progress.total, progress.finished, false)
         } else {
-            builder.setContentTitle(context.getString(R.string.reading_playlists))
+            val title = if (progress.toSearch > 0) R.string.searching_songs else R.string.reading_playlists
+            builder.setContentTitle(context.getString(title))
             builder.setProgress(0, 0, true)
         }
 
