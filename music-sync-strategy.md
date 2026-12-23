@@ -117,7 +117,7 @@ The project has two modules:
 | Package in `app` | Job |
 |---|---|
 | `source` | Reads songs from YouTube and from the `spotify` module. Another site can be added later |
-| `match` | Finds a Spotify song on YouTube Music and scores the results |
+| `match` | Finds a Spotify song on YouTube Music and decides: sure, not sure or nothing found |
 | `download` | Saves audio and covers, continues after an interruption |
 | `library` | Database and files |
 | `player` | Playback, notification, lock-screen controls |
@@ -258,7 +258,9 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 
 - The **Add** screen opens the Spotify data file and accepts links to single Spotify songs, also through **Share → MusicApp**.
 - Find songs on YouTube Music, show uncertain ones for review.
-- Compare title and artist. Search does not return the album of a song. Live versions, covers and remixes are different songs unless the original is one.
+- Compare title and artist with clear rules, without points or percentages. Only a few additions such as "Remastered 2011" are ignored. Any other word, such as "Live" or "Remix", means a different song.
+- Names in Cyrillic and Latin letters are compared by sound: Океан Ельзи is Okean Elzy.
+- Search does not return the album of a song. The album from Spotify is used only to notice concert albums, which always go to review.
 - The data file has no song length, except for your own local files. If the length is known, it is compared too. If not, a song is accepted automatically only when title and artist clearly match an official YouTube Music song. Everything else goes to review.
 - A Spotify song link gives the title and cover but not the artist, so you choose the right match.
 - If the file has no Spotify IDs, a song is recognised by title, artist and album instead.
@@ -298,6 +300,7 @@ These are written in step 1.
 | `scripts/check.sh` | Runs all tests and code checks |
 | `scripts/install.sh` | Builds the app and starts it in the emulator |
 | `scripts/release.sh` | Builds the APK file that you install on your phone |
+| `scripts/try-matching.sh` | Tries the matching on your Spotify file and prints only counts |
 
 ## 7. How the work goes
 
