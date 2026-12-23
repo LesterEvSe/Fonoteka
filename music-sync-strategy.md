@@ -1,20 +1,19 @@
 # MusicApp: plan
 
-Version 0.6, 23 December 2026. Replaces the server-based draft of 14 December.
+Version 0.7, 23 December 2026. Replaces the server-based draft of 14 December.
 
 This is the only planning document: what we build, why, where we are and what comes next.
 
 ## Progress
 
-**Next:** step 2. All tests of step 0 passed on the laptop, results are in `docs/checks.md`.
+**Next:** step 3, and the short test with real YouTube that is left from step 2.
 
 - [x] Step 0. Test the risky parts
 - [x] Step 1. Project and scripts
-- [ ] Step 2. YouTube to phone
+- [ ] Step 2. YouTube to phone (the code is ready and passes with a local test server, the test with real YouTube is left)
 - [ ] Step 3. Library and player (the app becomes usable here)
 - [ ] Step 4. Spotify import
-- [ ] Step 5. Share button
-- [ ] Step 6. Backup and automatic sync
+- [ ] Step 5. Backup and automatic sync
 
 Update this section at the end of every step.
 
@@ -38,7 +37,7 @@ An Android app for one person that:
 | Sources | YouTube and Spotify | Nothing else is needed now. Other sites may come later |
 | Language | Kotlin | It works directly with Android downloads, background work and media |
 | Existing apps | Write our own small app, do not fork YTDLnis | YTDLnis has about 55,000 lines, and we need a small part of it |
-| YouTube access | NewPipeExtractor library, used unchanged, for playlists, search and covers. Our own small code for audio | YouTube refuses NewPipeExtractor's audio links at random, and our code passed the test |
+| YouTube access | NewPipeExtractor library, used unchanged, for playlists, albums and search. YouTube's oEmbed address for single songs. Our own small code for audio | YouTube refuses NewPipeExtractor's audio links at random, and our code passed the test |
 | Spotify access | A small separate module | Spotify changes its API and rules often. A change there must not affect the rest of the app |
 | Adding music | One **Add** screen for all YouTube and Spotify links | There are many links, so you paste them together and the app decides what each one is |
 | Player | Built into the app | Covers and offline playback work without a second app, tags or audio conversion |
@@ -62,8 +61,7 @@ Open **Add** and paste one link or many, one per line. The app recognises each l
 | YouTube or YouTube Music song | Downloads it |
 | YouTube or YouTube Music playlist, album | Adds it to Sync and downloads all songs |
 | Spotify song | Finds it on YouTube Music, and you confirm the match |
-| Spotify album | Finds the album on YouTube Music, and you confirm it |
-| Spotify playlist | Shows its name and cover, then takes the songs from your Spotify data file |
+| Spotify playlist or album | Explains that Spotify gives only the name, and how to get the data file. A YouTube Music link of the same album works |
 | Spotify data file | Adds all your Spotify playlists at once, no links needed |
 | Anything else, or a broken link | Shows a clear message. The other links continue |
 
@@ -132,15 +130,17 @@ All YouTube code stays behind one interface. Reading (playlists, search, covers)
 The app never talks to Spotify directly. It asks a **Spotify reader** for songs, and every reader returns the same simple data. Fields that a reader does not know stay empty.
 
 ```kotlin
-interface SpotifyReader {
-    suspend fun read(input: String): List<SpotifyItem>
+interface SpotifyReader<Input> {
+    suspend fun read(input: Input): List<SpotifyItem>
 }
 
 data class SpotifyItem(
     val type: SpotifyType, // SONG, ALBUM or PLAYLIST
     val name: String,
     val coverUrl: String?,
+    val spotifyId: String?,
     val songs: List<SpotifySong>, // empty if the reader knows only the name
+    val skipped: Int, // podcasts and other entries that are not songs
 )
 
 data class SpotifySong(
@@ -153,7 +153,7 @@ data class SpotifySong(
 )
 ```
 
-This is all the app knows about Spotify. The input is the text of the data file or a link.
+This is all the app knows about Spotify. The input is a link or the data file, as the ZIP that Spotify sends.
 
 | Reader | Needs | When |
 |---|---|---|
@@ -212,7 +212,7 @@ Song states: `found → matching → needs review → queued → downloading →
 
 - **Audio:** usually Opus in a WebM file at 140–160 kbps, or M4A if there is no Opus. The player supports both.
 - **Covers:** a separate picture for each song. Square album art is preferred. A video thumbnail is cropped to a square.
-- **Place:** the app's own folder. App updates keep it, but **uninstalling the app deletes the music**. This is why backup is part of the plan (step 6).
+- **Place:** the app's own folder. App updates keep it, but **uninstalling the app deletes the music**. This is why backup is part of the plan (step 5).
 - **Other players:** the files will not contain title or cover tags, so other players will not show them properly. Export with tags is on the "later" list.
 
 ## 5. Steps
@@ -249,33 +249,29 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 ### Step 3. Library and player
 
 - Song list with covers, search, playlists and the Now playing screen.
-- Playback with the screen off, notification, lock-screen and headphone controls.
+- Playback with the screen off, notification, lock-screen and headphone controls. Media3 provides most of this, so we write only the screens and the queue.
+- **Share → MusicApp** from YouTube. The link opens the **Add** screen like a pasted link.
 
-**Done when:** everything works in airplane mode, including covers.
+**Done when:** everything works in airplane mode, including covers, and a shared YouTube link is accepted in the emulator.
 
 ### Step 4. Spotify import
 
-- The **Add** screen accepts Spotify links and the Spotify data file.
+- The **Add** screen opens the Spotify data file and accepts links to single Spotify songs, also through **Share → MusicApp**.
 - Find songs on YouTube Music, show uncertain ones for review.
-- A Spotify playlist link is connected to the playlist with the same name in the data file. If there is no file yet, the app explains how to get it.
-- Score by title and artist. Search does not return the album of a song, so the album is checked by opening the song or through album search, only when it is needed. Live versions, covers and remixes get a lower score unless the original is one.
-- Spotify's description of the data file does not mention song length. If a reader gives the length, it is compared too. If not, a song is accepted automatically only when title and artist clearly match an official YouTube Music song. Everything else goes to review.
-- If the file has no Spotify IDs, a song is recognised by title, artist and album instead.
-
-**Done when:** on 50 of your songs at least 90% are matched correctly without help, wrong matches can be corrected in the app, and a song with a known length is never accepted automatically if it differs by more than 10 seconds. A test also replaces the real Spotify reader with a fake one, without changes outside the `spotify` module.
-
-### Step 5. Share button
-
-- **Share → MusicApp** in YouTube or Spotify sends the link to the **Add** screen, so it works like a pasted link.
+- Compare title and artist. Search does not return the album of a song. Live versions, covers and remixes are different songs unless the original is one.
+- The data file has no song length, except for your own local files. If the length is known, it is compared too. If not, a song is accepted automatically only when title and artist clearly match an official YouTube Music song. Everything else goes to review.
 - A Spotify song link gives the title and cover but not the artist, so you choose the right match.
+- If the file has no Spotify IDs, a song is recognised by title, artist and album instead.
+- Importing a newer file adds only what is new. It never removes songs or changes your choices.
 
-**Done when:** links sent in the same way as the YouTube and Spotify apps send them are accepted in the emulator. The real apps are tried on the phone.
+**Done when:** on 50 of your songs at least 90% are matched correctly without help, wrong matches can be corrected in the app, and a song with a known length is never accepted automatically if it differs by more than 10 seconds. The real share buttons are tried on the phone.
 
-### Step 6. Backup and automatic sync
+### Step 5. Backup and automatic sync
 
-- Save the song list, playlists and your manual matches to one file. You can put it on Google Drive. After a reinstall, the app downloads the songs again from this file.
+- **Save a copy** writes the app's own database to one file, and **Restore** reads it back. There is no separate backup format. You can put the file on Google Drive.
+- After a restore, songs without a file go back into the download queue. The app already does this when a file is missing.
 - Optional daily sync on Wi-Fi.
-- Screen with used and free space.
+- One line with used and free space on the **Sync** screen.
 
 **Done when:** the library is restored on a clean install.
 
@@ -283,6 +279,10 @@ The backup does not contain the audio, so a song already removed from YouTube ca
 
 ### Later, only if needed
 
+These are left out on purpose. We add one only when you miss it.
+
+- Spotify album links, and connecting a Spotify playlist link to the data file
+- Saved albums from the Spotify data file
 - Automatic Spotify sync, if you get Premium
 - Newgrounds and other sites
 - Export with title and cover tags for other players
@@ -338,8 +338,8 @@ The scope is optional. It is the module or package name: `spotify`, `source`, `m
 | YouTube limits requests | High | Download one song at a time, with pauses. Stop the queue when YouTube refuses, and continue later |
 | Spotify changes its API, links or file format | High | Fix or replace one reader. Everything else keeps working |
 | Wrong song matched from Spotify | Medium | Strict automatic matching, review screen, manual choice |
-| The phone stops background sync. Xiaomi HyperOS is known for this | High | Show progress in a notification, continue from the same place, and guide you to the Autostart and battery settings |
-| App removed or phone lost | Low | Backup file (step 6) |
+| The phone stops background sync. Xiaomi HyperOS is known for this, and Android slows down work that starts while the app is closed | High | Advise the charger for long imports. Show progress in a notification, continue from the same place, and guide you to the Autostart and battery settings |
+| App removed or phone lost | Low | Backup file (step 5) |
 | Android limits apps from outside Google Play in 2027 | Medium | Installing from the laptop over USB stays allowed |
 | The emulator behaves differently from the real phone | Medium | After step 3, check background playback and sync on the phone |
 
