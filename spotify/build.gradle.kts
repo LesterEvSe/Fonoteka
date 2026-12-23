@@ -15,3 +15,12 @@ kotlin {
         jvmTarget = JvmTarget.JVM_17
     }
 }
+
+dependencies {
+    // The app gives its own OkHttpClient to this module.
+    api(libs.okhttp)
+    implementation(libs.nanojson)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.coroutines.get()}")
+
+    testImplementation(libs.kotlin.test.junit)
+}
