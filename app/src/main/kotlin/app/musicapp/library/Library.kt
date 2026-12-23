@@ -100,7 +100,10 @@ class Library(private val database: MusicDatabase) {
         val audio = files.findAudio(item.videoId)
         val isReady = item.track.state == TrackState.READY
 
-        if (audio != null && !isReady) {
+        // A restored list can have the name of a file in another format.
+        val hasOtherName = audio != null && item.track.audioFile != audio.name
+
+        if (audio != null && (!isReady || hasOtherName)) {
             tracks.setReady(item.track.id, audio.name, item.track.coverFile)
         }
 

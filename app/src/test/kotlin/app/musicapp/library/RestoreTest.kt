@@ -105,6 +105,17 @@ class RestoreTest {
     }
 
     @Test
+    fun `a song saved in another format than in the copy can be played`() = runBlocking {
+        val copy = createCopy()
+        saveFile("one.m4a")
+
+        library.replaceAll(copy, files)
+
+        assertEquals(TrackState.READY, library.stateOf("one"))
+        assertEquals("one.m4a", library.trackOf("one").audioFile)
+    }
+
+    @Test
     fun `a kill at any moment leaves the old or the new library`() = runBlocking {
         val copy = createCopy()
         fillWithOtherMusic()
