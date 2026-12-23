@@ -1,9 +1,14 @@
-<img src="docs/icon.svg" width="120" alt="Fonoteka icon: two records on a shelf and a record that is also a musical note">
+<div align="center">
+
+<img src="docs/icon.svg" width="220" alt="Fonoteka icon: two records on a shelf and a record that is also a musical note">
 
 # Fonoteka
 
-A personal Android app that keeps your music collection on the phone. It downloads the songs of
-your YouTube and Spotify playlists and plays them without internet. No server is needed.
+A personal Android app that keeps your music collection on the phone.<br>
+It downloads the songs of your YouTube and Spotify playlists and plays them without internet.<br>
+No server is needed.
+
+</div>
 
 The project folder and the code use the working name MusicApp. The plan is in
 [music-sync-strategy.md](music-sync-strategy.md).
