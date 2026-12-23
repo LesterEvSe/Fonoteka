@@ -74,7 +74,7 @@ fun MainScreen(
         // The pages must not add space for the keyboard or the bars a second time.
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (openPage) {
-                Page.LIBRARY -> LibraryScreen(libraryModel)
+                Page.LIBRARY -> LibraryScreen(libraryModel, onAdd = { openPage = Page.ADD })
                 Page.ADD -> AddScreen(addModel, fileModel)
                 Page.SYNC -> SyncScreen(syncModel, backupModel, onReview = { showsReview = true })
             }

@@ -6,11 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import app.musicapp.ui.AddViewModel
+import app.musicapp.ui.AppTheme
 import app.musicapp.ui.BackupViewModel
 import app.musicapp.ui.LibraryViewModel
 import app.musicapp.ui.MainScreen
@@ -38,9 +35,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-
-            MaterialTheme(colors) {
+            AppTheme {
                 MainScreen(libraryModel, addModel, syncModel, backupModel, fileModel, reviewModel)
             }
         }

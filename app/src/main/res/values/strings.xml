@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MusicApp</string>
+    <string name="app_name">Fonoteka</string>
 
     <!-- Library -->
     <string name="library">Library</string>
@@ -8,7 +8,7 @@
     <string name="search">Search</string>
     <string name="clear_search">Clear</string>
     <string name="loading">Loading…</string>
-    <string name="empty_library">No songs yet. Add links on the Add page.</string>
+    <string name="empty_library">No songs yet</string>
     <string name="empty_playlists">No playlists yet. Add a YouTube playlist link on the Add page.</string>
     <string name="empty_playlist">No downloaded songs in this playlist yet.</string>
     <string name="nothing_found">Nothing found</string>
@@ -61,7 +61,7 @@
     <string name="spotify_short_link">Short link. Open it and copy the long link</string>
     <string name="spotify_not_found">Spotify has nothing there, or it is private</string>
     <string name="spotify_refused">Spotify asks to wait. Check it again later</string>
-    <string name="spotify_unknown_answer">Spotify answered something new. MusicApp needs an update</string>
+    <string name="spotify_unknown_answer">Spotify answered something new. Fonoteka needs an update</string>
     <string name="spotify_not_a_file">This is not a Spotify data file</string>
     <string name="spotify_damaged_file">The file is damaged or incomplete. Download it again</string>
     <string name="spotify_file_too_large">This file is too large for a Spotify data file</string>
@@ -124,8 +124,8 @@
     <string name="copy_not_saved">The copy was not saved. Try another place</string>
     <string name="restored">Restored. Missing songs will be downloaded again</string>
     <string name="not_restored">This did not work. Your list was not changed</string>
-    <string name="bad_copy">This file is damaged or is not a MusicApp copy. Your list was not changed</string>
-    <string name="newer_copy">This copy is from a newer MusicApp. Update the app first. Your list was not changed</string>
+    <string name="bad_copy">This file is damaged or is not a Fonoteka copy. Your list was not changed</string>
+    <string name="newer_copy">This copy is from a newer Fonoteka. Update the app first. Your list was not changed</string>
     <string name="replace_question">Replace your list?</string>
     <string name="list_now">Now: %1$s</string>
     <string name="list_in_copy">In the copy: %1$s</string>

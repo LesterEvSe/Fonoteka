@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -123,7 +122,7 @@ private fun Controls(song: NowPlaying, player: PlayerConnection) {
     ) {
         PlayerButton(shuffleIcon, shuffleName, player::toggleShuffle)
         PlayerButton(MediaIcons.drawable.media3_icon_previous, R.string.previous, player::previous)
-        PlayPauseButton(song.showPlayButton, player::playOrPause, Modifier.size(64.dp))
+        BigPlayPauseButton(song.showPlayButton, player::playOrPause)
         PlayerButton(MediaIcons.drawable.media3_icon_next, R.string.next, player::next)
     }
 }

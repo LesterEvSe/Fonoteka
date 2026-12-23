@@ -1,11 +1,15 @@
 package app.musicapp.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
@@ -15,13 +19,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.musicapp.R
 
 @Composable
-fun LibraryScreen(model: LibraryViewModel) {
+fun LibraryScreen(model: LibraryViewModel, onAdd: () -> Unit) {
     val state by model.state.collectAsState()
 
     if (!state.isLoaded) {
@@ -49,12 +55,12 @@ fun LibraryScreen(model: LibraryViewModel) {
             playlist != null -> {
                 BackHandler(onBack = model::showPlaylists)
                 PlaylistHeader(playlist.playlist.name, onBack = model::showPlaylists)
-                Songs(state, model, emptyText = R.string.empty_playlist)
+                Songs(state, model) { Message(R.string.empty_playlist) }
             }
 
             state.showsPlaylists -> Playlists(state.playlists, onOpen = model::open)
 
-            else -> Songs(state, model, emptyText = R.string.empty_library)
+            else -> Songs(state, model) { EmptyLibrary(onAdd) }
         }
     }
 }
@@ -68,9 +74,9 @@ private fun PlaylistHeader(name: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Songs(state: LibraryState, model: LibraryViewModel, emptyText: Int) {
+private fun Songs(state: LibraryState, model: LibraryViewModel, whenEmpty: @Composable () -> Unit) {
     if (state.allSongs.isEmpty()) {
-        Message(emptyText)
+        whenEmpty()
         return
     }
 
@@ -80,6 +86,24 @@ private fun Songs(state: LibraryState, model: LibraryViewModel, emptyText: Int) 
         Message(R.string.nothing_found)
     } else {
         SongList(state.songs, coverOf = model::coverOf, onPlay = model::play)
+    }
+}
+
+@Composable
+private fun EmptyLibrary(onAdd: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_library),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(72.dp),
+        )
+        Text(stringResource(R.string.empty_library), style = MaterialTheme.typography.titleMedium)
+        Button(onClick = onAdd) { Text(stringResource(R.string.add_music)) }
     }
 }
 
