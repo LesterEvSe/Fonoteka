@@ -3,7 +3,19 @@
 A personal Android app that downloads the songs of your YouTube and Spotify playlists
 and plays them without internet. No server is needed.
 
-For now it is only the empty app. The plan is in [music-sync-strategy.md](music-sync-strategy.md).
+Now it can download songs, playlists and albums from YouTube links. The player and Spotify come
+later. The plan is in [music-sync-strategy.md](music-sync-strategy.md).
+
+## Use
+
+1. **Add**: paste YouTube or YouTube Music links, one per line, and press **Find**. Check what was
+   found and press **Add and download**. Playlists must be public or unlisted.
+2. **Sync**: press **Sync** to get the new songs of your playlists. The screen also shows the
+   progress and the songs that did not work.
+
+Songs are downloaded only on Wi-Fi, unless you change the switch on the **Sync** screen. One song
+takes about 15 seconds. For hundreds of songs, connect the charger: if the phone restarts or loses
+Wi-Fi while the app is closed, Android otherwise continues the work with long breaks.
 
 ## Prepare a computer
 
@@ -31,7 +43,10 @@ It builds the app, starts the emulator if needed, installs the app and opens it.
 scripts/check.sh
 ```
 
-It runs the unit tests and Android lint.
+It runs the unit tests and Android lint. The tests do not need internet or the emulator.
+
+If you change a table of the database, increase its version, add a migration and commit the new
+file in `app/schemas`. Without a migration an update cannot keep the music list.
 
 ## Build for your phone
 
@@ -51,7 +66,7 @@ uninstall the app before installing a new version, and that deletes all download
 | Folder | Contains |
 |---|---|
 | `app` | The Android app |
-| `spotify` | Plain Kotlin module that will read Spotify song lists |
+| `spotify` | Plain Kotlin module that reads Spotify's data file and links. The app does not use it yet |
 | `scripts` | The scripts above |
 
 ## Licence
