@@ -9,6 +9,7 @@ import app.musicapp.source.SongDetails
 class Library(private val database: MusicDatabase) {
     val tracks: TrackDao = database.tracks()
     val playlists: PlaylistDao = database.playlists()
+    val songList: SongListDao = database.songList()
 
     suspend fun hasSong(videoId: String): Boolean =
         tracks.findTrackId(Source.YOUTUBE, videoId) != null

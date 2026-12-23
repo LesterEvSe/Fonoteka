@@ -20,6 +20,7 @@ abstract class MusicDatabase : RoomDatabase() {
     abstract fun tracks(): TrackDao
     abstract fun playlists(): PlaylistDao
     abstract fun backup(): BackupDao
+    abstract fun songList(): SongListDao
 
     companion object {
         const val VERSION = 1
