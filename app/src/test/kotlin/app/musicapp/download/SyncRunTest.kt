@@ -3,6 +3,7 @@ package app.musicapp.download
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.musicapp.library.Library
+import app.musicapp.library.Matches
 import app.musicapp.library.MusicFiles
 import app.musicapp.library.MusicList
 import app.musicapp.library.Problem
@@ -13,6 +14,7 @@ import app.musicapp.library.song
 import app.musicapp.library.songsOf
 import app.musicapp.library.stateOf
 import app.musicapp.library.trackOf
+import app.musicapp.match.SongMatcher
 import app.musicapp.source.AudioNotFoundException
 import app.musicapp.source.FakeReader
 import app.musicapp.source.FoundSong
@@ -394,6 +396,7 @@ class SyncRunTest {
             files = files,
             playlists = PlaylistSync(library, reader),
             queue = DownloadQueue(library, songs, covers, isNetworkAllowed = { isNetworkAllowed }),
+            matching = MatchQueue(Matches(database, library), SongMatcher(search = { error("Nothing to search") })),
             songs = songs,
             pause = pause,
             waitBetweenSongs = { waits += 1 },

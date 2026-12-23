@@ -7,6 +7,7 @@ import app.musicapp.download.AudioDownloader
 import app.musicapp.download.CoverDownloader
 import app.musicapp.download.DailySync
 import app.musicapp.download.DownloadQueue
+import app.musicapp.download.MatchQueue
 import app.musicapp.download.NetworkRule
 import app.musicapp.download.PlaylistSync
 import app.musicapp.download.SongDownloader
@@ -16,14 +17,19 @@ import app.musicapp.download.SyncScheduler
 import app.musicapp.library.Library
 import app.musicapp.library.LibraryBackup
 import app.musicapp.library.LinkChecker
+import app.musicapp.library.Matches
 import app.musicapp.library.MusicDatabase
 import app.musicapp.library.MusicFiles
 import app.musicapp.library.Settings
+import app.musicapp.library.SpotifyImport
+import app.musicapp.match.SongMatcher
 import app.musicapp.player.PlayerConnection
 import app.musicapp.source.NewPipeReader
 import app.musicapp.source.YouTubeAudio
 import app.musicapp.source.YouTubeCovers
 import app.musicapp.source.YouTubeOEmbed
+import app.musicapp.source.YouTubeSearch
+import app.musicapp.spotify.spotifyReaders
 import java.time.Duration
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
@@ -34,6 +40,8 @@ class AppParts(private val context: Context) {
     val files = MusicFiles(context.filesDir)
     val library = Library(database)
     val backup = LibraryBackup(context, database)
+    val spotifyImport = SpotifyImport(database)
+    val matches = Matches(database, library)
     val settings = Settings(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
     val pause = SyncPause(context.getSharedPreferences("pause", Context.MODE_PRIVATE))
     val network = NetworkRule(context.getSystemService(ConnectivityManager::class.java), settings)
@@ -60,6 +68,10 @@ class AppParts(private val context: Context) {
     /** The screens release it when they are closed. */
     fun createPlayerConnection() = PlayerConnection(context.applicationContext)
 
+    // The search and the playlists must have the same client: the library keeps only the last one.
+    private val matcher = SongMatcher(YouTubeSearch(readingHttp))
+
+    val spotify = spotifyReaders(readingHttp)
     val links = LinkChecker(library, YouTubeOEmbed(readingHttp), playlistReader)
 
     val syncRun = SyncRun(
@@ -67,6 +79,7 @@ class AppParts(private val context: Context) {
         files = files,
         playlists = PlaylistSync(library, playlistReader),
         queue = DownloadQueue(library, songs, covers, network::isAllowedNow),
+        matching = MatchQueue(matches, matcher),
         songs = songs,
         pause = pause,
     )
