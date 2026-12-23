@@ -1,1 +1,25 @@
+# Editors
 .vscode/
+.idea/
+*.iml
+
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Settings of one computer
+local.properties
+
+# Signing keys
+*.jks
+*.keystore
+*.p12
+
+# Music
+*.webm
+*.opus
+*.m4a
+*.mp3
