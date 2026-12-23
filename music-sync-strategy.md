@@ -13,7 +13,7 @@ This is the only planning document: what we build, why, where we are and what co
 - [ ] Step 2. YouTube to phone (the code is ready and passes with a local test server, the test with real YouTube is left)
 - [ ] Step 3. Library and player (the app becomes usable here)
 - [ ] Step 4. Spotify import
-- [ ] Step 5. Backup and automatic sync
+- [ ] Step 5. Backup and automatic sync (the code is ready, the restore on a clean install is left)
 
 Update this section at the end of every step.
 
@@ -205,6 +205,7 @@ Rules:
 - **Your choices win.** Sync never changes a match you made by hand.
 - **Nothing is deleted automatically.** If a song disappears from a playlist or from YouTube, the file stays on the phone.
 - **Interruptions are safe.** A download goes to a temporary file and enters the library only when it is complete.
+- **A backup has every table.** A new table must also be added to `BackupDao`.
 
 Song states: `found → matching → needs review → queued → downloading → ready`. YouTube songs skip matching and review. A failed song is either retried later (no internet, too many requests, refused by YouTube) or marked unavailable (video removed or private). If YouTube refuses a download, the whole queue stops and continues later. A refused song is never marked unavailable.
 
@@ -272,6 +273,7 @@ Small tests on the laptop, before any app code. Only freely licensed music is us
 
 - **Save a copy** writes the app's own database to one file, and **Restore** reads it back. There is no separate backup format. You can put the file on Google Drive.
 - After a restore, songs without a file go back into the download queue. The app already does this when a file is missing.
+- Restore replaces the whole list at once. If it is stopped in the middle, the old list stays.
 - Optional daily sync on Wi-Fi.
 - One line with used and free space on the **Sync** screen.
 
