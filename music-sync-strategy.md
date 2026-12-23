@@ -6,14 +6,14 @@ This is the only planning document: what we build, why, where we are and what co
 
 ## Progress
 
-**Next:** step 3, and the short test with real YouTube that is left from step 2.
+**Next:** the short test with real YouTube, then the first test on the phone.
 
 - [x] Step 0. Test the risky parts
 - [x] Step 1. Project and scripts
 - [ ] Step 2. YouTube to phone (the code is ready and passes with a local test server, the test with real YouTube is left)
-- [ ] Step 3. Library and player (the app becomes usable here)
-- [ ] Step 4. Spotify import (saving, searching and matching are ready, the screens are left)
-- [ ] Step 5. Backup and automatic sync (the code is ready, the restore on a clean install is left)
+- [x] Step 3. Library and player (tested in the emulator, sound and headphones are tested on the phone)
+- [ ] Step 4. Spotify import (the code is ready, the test with a real data file is left)
+- [x] Step 5. Backup and automatic sync
 
 Update this section at the end of every step.
 
@@ -291,6 +291,7 @@ These are left out on purpose. We add one only when you miss it.
 
 - Spotify album links, and connecting a Spotify playlist link to the data file
 - Saved albums from the Spotify data file
+- Information about songs, for example lyrics, year, genre or your own notes
 - Automatic Spotify sync, if you get Premium
 - Newgrounds and other sites
 - Export with title and cover tags for other players
