@@ -76,6 +76,18 @@ class DailySyncTest {
     }
 
     @Test
+    fun `a pause does not add a third run behind a waiting one`() = runBlocking {
+        scheduler.start()
+        scheduler.continueAfterPause()
+
+        // As if the first run was refused while the second one is already waiting.
+        pause.begin(PauseReason.REFUSED)
+        scheduler.continueAfterPause()
+
+        assertEquals(2, work.unfinished("sync").size)
+    }
+
+    @Test
     fun `reads playlists again and retries failed songs, but not removed ones`() = runBlocking {
         library.addPlaylist("PL1", "My list")
         val playlist = library.playlists.getWaiting().single()

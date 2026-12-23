@@ -53,5 +53,12 @@ class SyncPauseTest {
         assertEquals(30, pause.timeLeft().toMinutes())
     }
 
+    @Test
+    fun `a clock that was wrong does not make a pause of years`() {
+        pauseAt(Instant.parse("2031-01-01T00:00:00Z")).begin(PauseReason.REFUSED)
+
+        assertEquals(Duration.ZERO, pauseAt(start).timeLeft())
+    }
+
     private fun pauseAt(time: Instant) = SyncPause(saved, Clock.fixed(time, ZoneOffset.UTC))
 }

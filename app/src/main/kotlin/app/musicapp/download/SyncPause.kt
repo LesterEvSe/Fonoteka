@@ -21,6 +21,7 @@ data class Pause(val reason: PauseReason, val until: Instant)
 
 private val FIRST_PAUSE = Duration.ofMinutes(30)
 private const val LONGEST_PAUSE_DOUBLINGS = 4
+private val LONGEST_PAUSE = FIRST_PAUSE.multipliedBy(1L shl LONGEST_PAUSE_DOUBLINGS)
 
 private const val REASON = "pauseReason"
 private const val UNTIL = "pauseUntil"
@@ -56,6 +57,11 @@ class SyncPause(
     fun timeLeft(): Duration {
         val pause = currentState.value ?: return Duration.ZERO
         val left = Duration.between(clock.instant(), pause.until)
+
+        // No pause is so long, so the clock of the phone was wrong when it began.
+        if (left > LONGEST_PAUSE) {
+            return Duration.ZERO
+        }
 
         return maxOf(left, Duration.ZERO)
     }

@@ -43,8 +43,17 @@ class SyncScheduler(
         workManager.enqueueUniqueWork(WORK_NAME, policy, createRequest())
     }
 
-    /** Called by the worker itself, just before it ends. */
-    fun continueAfterPause() {
+    /**
+     * Called by the worker itself, just before it ends. A run that already waits behind it sees the
+     * pause itself. A third one would only make the pauses longer.
+     */
+    suspend fun continueAfterPause() {
+        val unfinished = watch().first().filter { !it.state.isFinished }
+
+        if (unfinished.size > 1) {
+            return
+        }
+
         workManager.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, createRequest())
     }
 
