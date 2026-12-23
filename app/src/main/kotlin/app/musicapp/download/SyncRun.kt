@@ -3,6 +3,7 @@ package app.musicapp.download
 import android.util.Log
 import app.musicapp.library.Library
 import app.musicapp.library.MusicFiles
+import app.musicapp.library.MusicList
 import app.musicapp.source.YouTubeRefusedException
 import app.musicapp.source.describeError
 import kotlinx.coroutines.delay
@@ -58,6 +59,9 @@ class SyncRun(
             songs.forgetSession()
         }
     }
+
+    /** Stop the work first, or this waits until everything is downloaded. */
+    suspend fun replaceLibrary(list: MusicList) = onlyOneRun.withLock { library.replaceAll(list, files) }
 
     private suspend fun work(): SyncResult {
         val playlistsTried = mutableSetOf<Long>()

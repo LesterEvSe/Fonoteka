@@ -62,6 +62,23 @@ class Library(private val database: MusicDatabase) {
     suspend fun addMissingDetails(song: QueuedSong, details: SongDetails) =
         tracks.addMissingDetails(song.trackId, song.videoId, details.title, details.artist, details.seconds)
 
+    /** Playlists are read again, and failed songs get a new chance. */
+    suspend fun checkEverythingAgain() = database.withTransaction {
+        playlists.readAllAgain()
+        tracks.putBackInQueue(listOf(TrackState.FAILED))
+    }
+
+    suspend fun readAll(): MusicList = database.backup().readAll()
+
+    /**
+     * Puts a saved list in the place of this one. Songs without a file go back into the queue.
+     * No song file is deleted. Call it only when nothing is being downloaded.
+     */
+    suspend fun replaceAll(list: MusicList, files: MusicFiles) = database.withTransaction {
+        database.backup().replaceAll(list)
+        repair(files)
+    }
+
     /**
      * Makes the list and the files agree again after the app was stopped in the middle of a download.
      * Also finds songs whose file is missing. Call it only when nothing is being downloaded.
@@ -87,6 +104,11 @@ class Library(private val database: MusicDatabase) {
 
         if (audio == null && isReady) {
             tracks.setState(item.track.id, TrackState.QUEUED)
+        }
+
+        // Sync looks for covers of songs that have none.
+        if (item.track.coverFile != null && !files.coverOf(item.videoId).exists()) {
+            tracks.setCover(item.track.id, null)
         }
     }
 

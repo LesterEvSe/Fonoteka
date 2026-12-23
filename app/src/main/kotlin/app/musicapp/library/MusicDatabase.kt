@@ -8,20 +8,23 @@ import androidx.room.RoomDatabase
 /**
  * The list of your music.
  *
- * To change a table, increase [version] and add a migration. Never use destructive migration:
+ * To change a table, increase [MusicDatabase.VERSION] and add a migration. Never use destructive migration:
  * it would empty the library. The old versions are saved in app/schemas to test migrations.
  */
 @Database(
     entities = [Track::class, TrackLink::class, Playlist::class, PlaylistTrack::class],
-    version = 1,
+    version = MusicDatabase.VERSION,
     exportSchema = true,
 )
 abstract class MusicDatabase : RoomDatabase() {
     abstract fun tracks(): TrackDao
     abstract fun playlists(): PlaylistDao
+    abstract fun backup(): BackupDao
 
     companion object {
-        fun open(context: Context): MusicDatabase =
-            Room.databaseBuilder(context, MusicDatabase::class.java, "music.db").build()
+        const val VERSION = 1
+
+        fun open(context: Context, name: String = "music.db"): MusicDatabase =
+            Room.databaseBuilder(context, MusicDatabase::class.java, name).build()
     }
 }

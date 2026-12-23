@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.musicapp.library.Library
 import app.musicapp.library.MusicFiles
+import app.musicapp.library.MusicList
 import app.musicapp.library.Problem
 import app.musicapp.library.TrackState
 import app.musicapp.library.openTestDatabase
@@ -20,6 +21,7 @@ import app.musicapp.source.SongUnavailableException
 import app.musicapp.source.YouTubeRefusedException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
@@ -324,6 +326,58 @@ class SyncRunTest {
         assertTrue(library.playlists.getWaiting().isEmpty())
         assertEquals(listOf("a.webm"), audioFiles())
     }
+
+    @Test
+    fun `two runs at the same time download every song once`() = runBlocking {
+        addPlaylist("a", "b", "c")
+        val run = createRun()
+
+        val first = launch(Dispatchers.IO) { run.run() }
+        val second = launch(Dispatchers.IO) { run.run() }
+        first.join()
+        second.join()
+
+        assertEquals(listOf("a", "b", "c"), audio.asked)
+    }
+
+    @Test
+    fun `a restore waits for the stopped download, so its file does not get to another song`() = runBlocking {
+        library.addSong(song("new"))
+        val copy = library.readAll()
+        library.replaceAll(copy.copy(tracks = emptyList(), links = emptyList()), files)
+        library.addSong(song("old"))
+        library.replaceAll(withFirstId(library.readAll()), files)
+
+        val started = CountDownLatch(1)
+        val canContinue = CountDownLatch(1)
+        audio.onDownload = {
+            started.countDown()
+            canContinue.await()
+            null
+        }
+
+        val run = createRun()
+        val download = launch(Dispatchers.IO) { run.run() }
+        started.await()
+
+        val restore = launch(Dispatchers.IO) { run.replaceLibrary(withFirstId(copy)) }
+        delay(200)
+        assertTrue(library.hasSong("old"))
+
+        canContinue.countDown()
+        download.join()
+        restore.join()
+
+        assertEquals(TrackState.QUEUED, library.stateOf("new"))
+        assertNull(library.trackOf("new").audioFile)
+        assertEquals(listOf("old.webm"), audioFiles())
+    }
+
+    /** One song in the old and one in the new library, with the same number in the database. */
+    private fun withFirstId(list: MusicList) = list.copy(
+        tracks = list.tracks.map { it.copy(id = 1) },
+        links = list.links.map { it.copy(trackId = 1) },
+    )
 
     private suspend fun addPlaylist(vararg videoIds: String, hidden: Int = 0) {
         reader.playlists["PL1"] = playlistOf(*videoIds, hidden = hidden)

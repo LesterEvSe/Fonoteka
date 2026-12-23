@@ -60,7 +60,7 @@ interface TrackDao {
     suspend fun addMissingDetails(id: Long, videoId: String, title: String?, artist: String?, seconds: Int?)
 
     @Query("UPDATE tracks SET coverFile = :coverFile WHERE id = :id")
-    suspend fun setCover(id: Long, coverFile: String)
+    suspend fun setCover(id: Long, coverFile: String?)
 
     @Query("UPDATE tracks SET state = 'QUEUED', attempts = 0 WHERE state IN (:states)")
     suspend fun putBackInQueue(states: List<TrackState>)
