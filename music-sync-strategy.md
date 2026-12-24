@@ -95,6 +95,9 @@ This is an import, not automatic sync. Automatic sync needs Spotify's official A
 
 ## 4. How it works inside
 
+This section is the original design with its reasons. The code as it is now is described in
+[docs/architecture.md](docs/architecture.md). If they differ, that file is right.
+
 ```mermaid
 flowchart LR
   YT[YouTube playlist] --> SYNC[Sync]
@@ -123,7 +126,7 @@ The project has two modules:
 | `player` | Playback, notification, lock-screen controls |
 | `ui` | Screens |
 
-All YouTube code stays behind one interface. Reading (playlists, search, covers) and audio links are separate parts, because audio breaks more often. Our code asks for audio as YouTube's TV app and waits until the ad before the song would have ended. The fallback is the iOS Producer app, which gives only AAC. The details of both apps are in one file.
+All YouTube code stays behind one interface. Reading (playlists, search, covers) and audio links are separate parts, because audio breaks more often. Our code asks for audio as YouTube's TV app and waits until the ad before the song would have ended. The fallback is the iOS Producer app, which gives only AAC. The details of both apps are in one file, and the app does not switch by itself.
 
 ### The Spotify module
 

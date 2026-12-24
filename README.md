@@ -40,6 +40,12 @@ backup, and what to do when something does not work.
 **Do not uninstall the app to update it.** Install the new version over the old one, or all music is
 deleted.
 
+## Change the app
+
+**Start with [docs/architecture.md](docs/architecture.md).** It explains in a few minutes how the app
+works inside, which files to change for typical tasks, what must stay true and where the bottlenecks
+are. You do not need to read the whole code first.
+
 ## Prepare a computer
 
 You need Linux (x86_64), about 12 GB of free disk space and internet.
